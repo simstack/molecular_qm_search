@@ -87,11 +87,11 @@ not implemented in this pass; the plan lives in `subtask_legacy_port_07`.
 | # | step | files | status |
 |---|---|---|---|
 | 1 | branch + mastertask + subtask 01 baseline | docs | ✅ done |
-| 2 | `GALegacyConfig` config model | `molecular_qm_search/optimization/models/ga_models.py` | ⏳ |
-| 3 | `LegacyDiversityGA` engine | `molecular_qm_search/optimization/legacy_ga.py` | ⏳ |
-| 4 | stereochemistry + diastereomer orchestration | `optimization/legacy_stereochemistry.py`, `optimization/legacy_ga_diastereomers.py` | ⏳ |
-| 5 | node `run_ga_conformer_gen_legacy` | `molecular_qm_search/optimization/ga_legacy.py` | ⏳ |
-| 6 | strict in-repo tests | `tests/test_legacy_*.py` (+ config/UI checks) | ⏳ |
+| 2 | `GALegacyConfig` config model | `molecular_qm_search/optimization/models/ga_models.py` | ✅ done |
+| 3 | `LegacyDiversityGA` engine | `molecular_qm_search/optimization/legacy_ga.py` | ✅ done |
+| 4 | stereochemistry + diastereomer orchestration | `optimization/legacy_stereochemistry.py`, `optimization/legacy_ga_diastereomers.py` | ✅ done |
+| 5 | node `run_ga_conformer_gen_legacy` | `molecular_qm_search/optimization/ga_legacy.py` | ✅ done |
+| 6 | strict in-repo tests | `tests/test_legacy_*.py` (+ config/UI checks) | ✅ done (21 new, full suite green +8 pre-existing env failures unchanged) |
 | 7 | ORCA multi-job plan (old orca_jinja → new molecular_qm_orca) | `subtask_legacy_port_07_*.md` | ⏳ |
 | 8 | full pytest run, docs update, commit + push | repo | ⏳ |
 
