@@ -92,8 +92,8 @@ not implemented in this pass; the plan lives in `subtask_legacy_port_07`.
 | 4 | stereochemistry + diastereomer orchestration | `optimization/legacy_stereochemistry.py`, `optimization/legacy_ga_diastereomers.py` | ✅ done |
 | 5 | node `run_ga_conformer_gen_legacy` | `molecular_qm_search/optimization/ga_legacy.py` | ✅ done |
 | 6 | strict in-repo tests | `tests/test_legacy_*.py` (+ config/UI checks) | ✅ done (21 new, full suite green +8 pre-existing env failures unchanged) |
-| 7 | ORCA multi-job plan (old orca_jinja → new molecular_qm_orca) | `subtask_legacy_port_07_*.md` | ⏳ |
-| 8 | full pytest run, docs update, commit + push | repo | ⏳ |
+| 7 | ORCA multi-job plan (old orca_jinja → new molecular_qm_orca) | `subtask_legacy_port_07_*.md` | ✅ done |
+| 8 | full pytest run, docs update, commit + push | repo | ✅ done (133 passed / 8 pre-existing failures; branch `0b49582` pushed) |
 
 ## 5. Validation
 
