@@ -75,6 +75,8 @@ ehthumbs.db
 # Local / temp / Simstack state
 *.log
 *.tmp
+*.sdf
+*.mol
 simstack.toml
 node_models.txt
 .output.txt
