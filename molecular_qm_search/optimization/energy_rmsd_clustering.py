@@ -29,7 +29,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import List, Sequence
 
-from molecular_qm_models import Molecule, MoleculeList, align_molecules
+from molecular_qm_models import Molecule, MoleculeList
+from molecular_qm_models.align_molecules import align_molecules
 
 # 1 eV in kcal/mol (energies are stored in kcal/mol throughout the legacy GA).
 EV_TO_KCAL_MOL = 23.0605419453
