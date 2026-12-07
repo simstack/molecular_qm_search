@@ -1,5 +1,13 @@
 # subtask_legacy_port_06 — strict in-repo tests
 
+> **Note (2026-12-07, D7 of `conformer-optimization-testing` mastertask
+> `mastertask_orca_integration.md`):** the port's unit tests (`test_legacy_ga.py`,
+> `test_legacy_node.py`, `test_legacy_stereochemistry.py`, `_legacy_helpers.py`)
+> were RELOCATED to the user/application repo `conformer-optimization-testing`
+> (`tests/`), which pins this branch as its `molecular_qm_search` dependency.
+> They now run there via `uv run pytest tests`. This file documents the original
+> search-repo-side test work; the app repo's subtask docs carry the current state.
+
 ## Plan
 
 Read: mastertask acceptance A1–A6, `tests/test_ga.py`,
