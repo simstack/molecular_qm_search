@@ -108,3 +108,16 @@ Run `uv run --locked python -m pytest tests` to synchronize dependencies from
 output contracts, modern and legacy GA paths, checkpoints, node dispatch,
 generation inspection, evaluator contracts, and quantum energy conversion.
 Quantum adapter tests use stub nodes; they do not launch DFTB+ or xTB binaries.
+
+## Updating dependencies
+
+Run `scripts\update_packages.ps1` from any working directory to upgrade the
+locked revisions of `simstack` and the four molecular QM packages, sync the
+environment, and regenerate the SimStack model and node tables for
+`molecular_qm_search`. The script updates `uv.lock`, the uv-managed environment,
+and the generated tables; it does not change the dependency source declarations
+in `pyproject.toml`.
+
+Table generation requires a configured SimStack project root; set
+`SIMSTACK_PROJECT_ROOT` to a directory containing `simstack.toml` if this
+checkout does not have one.
