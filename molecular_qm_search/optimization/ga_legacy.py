@@ -86,14 +86,16 @@ async def run_ga_conformer_gen_legacy(config: GALegacyConfig, **kwargs) -> Simst
     single-point breeding score (``score_method``), the ``n_prune`` archive
     relaxation, the diastereomer enumeration (``generate_all_diastereomers``)
     and ``validate_stereo`` / ``keep_rs`` - running on the new ``Molecule``
-    types. No charts are produced (the old node produced none).
+    types. The shared lifecycle publishes the same charts, tables, and diagnostics
+    as the modern node; stereo enumeration and SDF writing remain legacy adapters.
 
     Raises:
         ValueError: missing or empty initial molecule
 
     SimstackResult:
         molecules (MoleculeList): Archive sorted by energy, with properties
-            ``energy`` (kcal/mol), ``energy_method`` (\"ff\"), ``rank``,
+            ``energy`` (kcal/mol), ``energy_unit``, ``energy_provenance``,
+            ``energy_method`` (\"ff\"), ``rank``,
             ``conf_id`` and ``diastereomer`` (label, empty for achiral).
     """
     node_runner = kwargs.get("node_runner")
@@ -105,6 +107,8 @@ async def run_ga_conformer_gen_legacy(config: GALegacyConfig, **kwargs) -> Simst
         node_runner.info(start_message)
 
     ga_kwargs = _legacy_kwargs(config)
+    ga_kwargs["node_runner"] = node_runner
+    ga_kwargs["artifact_loop"] = asyncio.get_running_loop()
 
     if config.generate_all_diastereomers:
         results = await asyncio.to_thread(

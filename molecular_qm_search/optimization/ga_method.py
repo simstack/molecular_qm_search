@@ -296,7 +296,7 @@ class BaseGA:
         return population, state["gen"]
 
     def setup(self):
-        """Prepare internal coordinates without scoring or optimizing geometry."""
+        """Prepare internal coordinates and bind the evaluator to the input."""
         t0 = time.perf_counter()
         if self.initial_mol is None:
             raise ValueError("Provide an initial Molecule")
@@ -320,6 +320,120 @@ class BaseGA:
         if bind_connectivity is not None:
             bind_connectivity(self.initial_mol)
         self.timing["Setup"] = time.perf_counter() - t0
+
+    def _prepare_initial_geometry(self) -> None:
+        """Minimize the input once before any search mode initializes its population."""
+        minimized = self.evaluate_molecules(
+            [self.initial_mol], optimize=True, attempts=10, require_improvement=True,
+        )
+        if len(minimized) != 1:
+            raise ValueError(
+                f"Minimization of the input geometry returned {len(minimized)} molecules"
+            )
+        molecule = minimized[0]
+        progress = molecule.properties.get("force_field_progress")
+        if progress is not None:
+            if not isinstance(progress, str) or not progress.strip():
+                raise ValueError(
+                    f"Initial relaxation has no usable progress log, got {progress!r}"
+                )
+            for line in progress.splitlines():
+                if not line.strip():
+                    raise ValueError("Initial relaxation progress has an empty line")
+                self._report(line)
+        if self._force_field_discarded(molecule):
+            raise ValueError("Minimization of the input geometry left a high force-field gradient")
+        self._replace_search_geometry(molecule)
+        performed = molecule.properties.get("force_field_attempts")
+        if performed is None:
+            relaxation = ""
+        else:
+            if isinstance(performed, bool) or not isinstance(performed, int) or performed < 1:
+                raise ValueError(
+                    f"Initial relaxation has no usable optimization count, got {performed!r}"
+                )
+            relaxation = f" in {performed} force-field optimizations"
+        self._report(
+            "Minimized the input geometry with "
+            f"{type(self.evaluator).__name__} to "
+            f"{float(molecule.properties['energy']):.6g} kcal/mol{relaxation} "
+            "before the search."
+        )
+
+    def _create_initial_population(self):
+        generated = self.population_generator.generate(1)
+        if len(generated) != 1:
+            raise ValueError(f"Seed generation returned {len(generated)} conformers")
+        coords, origin, energy = generated[0]
+        if self._history:
+            raise ValueError("GA history was already started")
+        self._history.append({"op": "I", "index": 0})
+        return [(coords, origin, energy, 0)]
+
+    def on_scored_population(self, population, gen: int) -> None:
+        """Observe an energy-scored population before search-specific selection."""
+
+    def on_rigid_population(self, molecules: List[Molecule], gen: int) -> None:
+        """Observe the single prepared geometry used when no torsion can change."""
+
+    def evaluate_rigid_population(self) -> List[Molecule]:
+        return self.evaluate_molecules(
+            [self.initial_mol], optimize=self.rigid_optimize,
+        )
+
+    @property
+    def rigid_optimize(self) -> bool:
+        return True
+
+    @property
+    def result_limit(self) -> int:
+        return self.num_confs
+
+    @property
+    def energy_provenance(self) -> str:
+        return "optimized_geometry"
+
+    @property
+    def prepare_input_geometry(self) -> bool:
+        return True
+
+    @property
+    def seed_population_description(self) -> str:
+        return (
+            "Seed population: the minimized input geometry alone. "
+            "Later conformers come from mutation and crossover."
+        )
+
+    def _evaluate_pending_population(self, population, context: str):
+        pending = [index for index, (_, _, energy, _) in enumerate(population) if energy is None]
+        if not pending:
+            return population
+        scored = self.evaluate_population([population[index][0] for index in pending])
+        if len(scored) != len(pending):
+            raise ValueError(
+                f"Evaluator returned {len(scored)} energies for {len(pending)} individuals"
+            )
+        discarded = []
+        for index, outcome in zip(pending, scored):
+            if outcome is None:
+                discarded.append(index)
+                continue
+            energy, coords = outcome
+            if energy is None or not np.isfinite(energy):
+                raise ValueError("Population conformer has no finite energy")
+            population[index] = (
+                coords, population[index][1], float(energy), population[index][3],
+            )
+        if discarded:
+            discarded_indexes = set(discarded)
+            population = [
+                item for index, item in enumerate(population) if index not in discarded_indexes
+            ]
+        if not population:
+            raise ValueError(
+                f"{context} has no conformers after discarding overlaps or high force-field gradients"
+            )
+        return population
 
     def _set_dihedral_symmetries(self):
         """Period of identical substituents bonded to the far atom of each torsion.
@@ -482,6 +596,11 @@ class BaseGA:
                     parts.append(f"X,{record['a1']},{record['a2']},{record['cut']}")
                     pending.append(record["a2"])
                     pending.append(record["a1"])
+                elif operation == "C":
+                    if "ancestor" not in record:
+                        raise ValueError(f"Copy {current} is missing its ancestor")
+                    parts.append(f"C,{record['ancestor']}")
+                    pending.append(record["ancestor"])
                 else:
                     raise ValueError(f"Unknown GA history operation {operation!r}")
             rows.append({
@@ -1335,45 +1454,8 @@ class BaseGA:
     def run(self) -> MoleculeList:
         self.setup()
         loaded = self.load_state() if self.restart else None
-        if loaded is None:
-            minimized = self.evaluate_molecules(
-                [self.initial_mol], optimize=True, attempts=10, require_improvement=True,
-            )
-            if len(minimized) != 1:
-                raise ValueError(
-                    f"Minimization of the input geometry returned {len(minimized)} molecules"
-                )
-            molecule = minimized[0]
-            progress = molecule.properties.get("force_field_progress")
-            if progress is not None:
-                if not isinstance(progress, str) or not progress.strip():
-                    raise ValueError(
-                        f"Initial relaxation has no usable progress log, got {progress!r}"
-                    )
-                for line in progress.splitlines():
-                    if not line.strip():
-                        raise ValueError("Initial relaxation progress has an empty line")
-                    self._report(line)
-            if self._force_field_discarded(molecule):
-                raise ValueError(
-                    "Minimization of the input geometry left a high force-field gradient"
-                )
-            self._replace_search_geometry(molecule)
-            performed = molecule.properties.get("force_field_attempts")
-            if performed is None:
-                relaxation = ""
-            else:
-                if isinstance(performed, bool) or not isinstance(performed, int) or performed < 1:
-                    raise ValueError(
-                        f"Initial relaxation has no usable optimization count, got {performed!r}"
-                    )
-                relaxation = f" in {performed} force-field optimizations"
-            self._report(
-                "Minimized the input geometry with "
-                f"{type(self.evaluator).__name__} to "
-                f"{float(molecule.properties['energy']):.6g} kcal/mol{relaxation} "
-                "before the search."
-            )
+        if loaded is None and self.prepare_input_geometry:
+            self._prepare_initial_geometry()
         self._report("\n--- GA Parameters ---")
         self._report(f"Atoms:          {len(self.initial_mol.atoms)}")
         self._report(f"Population:     {self.pop_size}")
@@ -1430,9 +1512,7 @@ class BaseGA:
             if loaded is not None:
                 raise ValueError("Restarted GA has no rotatable bonds")
             self._report("No rotatable bonds found.")
-            evaluated = self.evaluate_molecules(
-                [self.initial_mol], optimize=not isinstance(self, StandardGA),
-            )
+            evaluated = self.evaluate_rigid_population()
             evaluated = [
                 molecule for molecule in evaluated if not self._force_field_discarded(molecule)
             ]
@@ -1449,6 +1529,21 @@ class BaseGA:
             if self._history:
                 raise ValueError("GA history was already started")
             self._history.append({"op": "I", "index": 0})
+            coords = self.coordinates_from_molecule(ordered[0])
+            self.on_rigid_population(ordered, 0)
+            for molecule in ordered:
+                molecule.properties["energy_unit"] = "kcal/mol"
+                molecule.properties["energy_provenance"] = self.energy_provenance
+            self._remember_conformation_energies([
+                (coords, "initial", float(ordered[0].properties["energy"]), 0)
+            ])
+            self._record_energy_iteration(0, [float(ordered[0].properties["energy"])])
+            self._record_accepted_iteration(0, [0])
+            self._publish_energy_chart()
+            self._publish_accepted_histogram()
+            self._publish_energy_histogram([float(ordered[0].properties["energy"])])
+            self._publish_diversity_chart([coords])
+            self._publish_dihedral_histograms([coords])
             self._conformation_rows = [
                 {
                     "conformation": 1,
@@ -1457,9 +1552,7 @@ class BaseGA:
                     "history": "0 < I,0",
                 }
             ]
-            self._record_energy_iteration(0, [mol.properties["energy"] for mol in evaluated])
-            self._record_accepted_iteration(0, [0])
-            molecules = self._ranked_population(evaluated, limit=self.num_confs)
+            molecules = self._ranked_population(evaluated, limit=self.result_limit)
             self._publish_run_report(list(molecules))
             return molecules
 
@@ -1470,52 +1563,15 @@ class BaseGA:
             start_gen += 1
 
         if population is None:
-            generated = self.population_generator.generate(1)
-            if len(generated) != 1:
-                raise ValueError(f"Seed generation returned {len(generated)} conformers")
-            coords, origin, energy = generated[0]
-            if self._history:
-                raise ValueError("GA history was already started")
-            self._history.append({"op": "I", "index": 0})
-            population = [(coords, origin, energy, 0)]
-            self._report(
-                "Seed population: the minimized input geometry alone. "
-                "Later conformers come from mutation and crossover."
-            )
+            population = self._create_initial_population()
+            self._report(self.seed_population_description)
 
         t1 = time.perf_counter()
         for gen in range(start_gen, self.generations + 1):
             population = self._exclude_overlaps(population)
             if not population:
                 raise ValueError(f"Generation {gen} has no conformers after excluding overlaps")
-            pending = [index for index, (_, _, energy, _) in enumerate(population) if energy is None]
-            if pending:
-                scored_pop = self.evaluate_population([population[index][0] for index in pending])
-                if len(scored_pop) != len(pending):
-                    raise ValueError(
-                        f"Evaluator returned {len(scored_pop)} energies for {len(pending)} individuals"
-                    )
-                discarded = []
-                for index, outcome in zip(pending, scored_pop):
-                    if outcome is None:
-                        discarded.append(index)
-                        continue
-                    energy, coords = outcome
-                    if energy is None or not np.isfinite(energy):
-                        raise ValueError("Population conformer has no finite energy")
-                    population[index] = (
-                        coords, population[index][1], float(energy), population[index][3],
-                    )
-                if discarded:
-                    discarded_indexes = set(discarded)
-                    population = [
-                        item for index, item in enumerate(population) if index not in discarded_indexes
-                    ]
-                if not population:
-                    raise ValueError(
-                        "Generation "
-                    f"{gen} has no conformers after discarding overlaps or high force-field gradients"
-                    )
+            population = self._evaluate_pending_population(population, f"Generation {gen}")
             for _, _, energy, _ in population:
                 if energy is None or not np.isfinite(energy):
                     raise ValueError("Population conformer has no finite energy")
@@ -1523,6 +1579,7 @@ class BaseGA:
                 (energy, coords, origin, history_index)
                 for coords, origin, energy, history_index in population
             ]
+            self.on_scored_population(scored_with_labels, gen)
             population = self.selection(scored_with_labels, gen)
             energies = []
             history_indexes = []
@@ -1551,11 +1608,14 @@ class BaseGA:
         self.timing["GA Loop"] = time.perf_counter() - t1
         molecules = self.finalize(population)
         returned = list(molecules)
-        cap = self.pop_size if isinstance(self, StandardGA) else self.num_confs
+        cap = self.result_limit
         if not 1 <= len(returned) <= cap:
             raise ValueError(
                 f"Expected between 1 and {cap} population molecules, got {len(returned)}"
             )
+        for molecule in returned:
+            molecule.properties["energy_unit"] = "kcal/mol"
+            molecule.properties["energy_provenance"] = self.energy_provenance
         self._publish_run_report(returned)
         return molecules
 
@@ -1590,6 +1650,18 @@ class BaseGA:
 
 class StandardGA(BaseGA):
     """Minimize the input, then score generated geometries without relaxing them."""
+
+    @property
+    def rigid_optimize(self) -> bool:
+        return False
+
+    @property
+    def result_limit(self) -> int:
+        return self.pop_size
+
+    @property
+    def energy_provenance(self) -> str:
+        return "single_point_score"
 
     def finalize(self, population) -> MoleculeList:
         ordered = sorted(population, key=lambda item: (float(item[2]), item[1]))
@@ -1670,32 +1742,7 @@ class MinimizingGA(BaseGA):
         return paired
 
     def finalize(self, population) -> MoleculeList:
-        pending = [index for index, (_, _, energy, _) in enumerate(population) if energy is None]
-        if pending:
-            scored = self.evaluate_population([population[index][0] for index in pending])
-            if len(scored) != len(pending):
-                raise ValueError(
-                    f"Evaluator returned {len(scored)} energies for {len(pending)} individuals"
-                )
-            discarded = []
-            for index, outcome in zip(pending, scored):
-                if outcome is None:
-                    discarded.append(index)
-                    continue
-                energy, coords = outcome
-                population[index] = (
-                    coords, population[index][1], float(energy), population[index][3],
-                )
-            if discarded:
-                discarded_indexes = set(discarded)
-                population = [
-                    item for index, item in enumerate(population) if index not in discarded_indexes
-                ]
-            if not population:
-                raise ValueError(
-                    "Final population has no conformers after discarding overlaps "
-                    "or high force-field gradients"
-                )
+        population = self._evaluate_pending_population(population, "Final population")
         molecules = []
         for coords, _, _, _ in population:
             molecule = self.relaxed.get(id(coords))
@@ -1705,7 +1752,7 @@ class MinimizingGA(BaseGA):
         return self._ranked_population(molecules, limit=self.num_confs)
 
 
-class DiversityGA(BaseGA):
+class SelectGA(BaseGA):
     def __init__(self, *args, n_prune: int = 10, **kwargs):
         super().__init__(*args, **kwargs)
         self.n_prune = n_prune
@@ -1884,13 +1931,31 @@ class DiversityGA(BaseGA):
         return self._ranked_population(list(self.best_stored), limit=self.num_confs)
 
 
+DiversityGA = SelectGA
+
+
 def generate_ga_conformers(initial_mol: Molecule, **kwargs):
-    return StandardGA(initial_mol, **kwargs).run()
+    mode = kwargs.pop("mode", "ga")
+    mode = getattr(mode, "value", mode)
+    if mode == "ga":
+        return StandardGA(initial_mol, **kwargs).run()
+    if mode == "ga-min":
+        return MinimizingGA(initial_mol, **kwargs).run()
+    if mode == "ga-select":
+        return SelectGA(initial_mol, **kwargs).run()
+    if mode == "ga-select-legacy":
+        from .legacy_ga import generate_ga_select_legacy
+
+        if "prune_rms_thresh" in kwargs:
+            kwargs["prune_rms"] = kwargs.pop("prune_rms_thresh")
+        ranked = generate_ga_select_legacy(initial_mol, **kwargs)
+        return _to_molecule_list(ranked)
+    raise ValueError(f"Unknown GA mode: {mode!r}")
 
 
 def generate_ga_min_conformers(initial_mol: Molecule, **kwargs):
-    return MinimizingGA(initial_mol, **kwargs).run()
+    return generate_ga_conformers(initial_mol, mode="ga-min", **kwargs)
 
 
 def generate_ga_select_conformers(initial_mol: Molecule, **kwargs):
-    return DiversityGA(initial_mol, **kwargs).run()
+    return generate_ga_conformers(initial_mol, mode="ga-select", **kwargs)

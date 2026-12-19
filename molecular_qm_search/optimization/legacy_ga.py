@@ -15,10 +15,9 @@ See ``mastertask_port_updated_legacy_node.md`` (decisions D2-D5) and
 """
 from __future__ import annotations
 
-import concurrent.futures
 import copy
+import logging
 import math
-import random
 from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -28,14 +27,14 @@ try:
 except ImportError:  # pragma: no cover - environment without rdkit
     Chem = None
 
-from molecular_qm_models import InternalCoordinatesList, Molecule
+from molecular_qm_models import InternalCoordinatesList, Molecule, MoleculeList
 from molecular_qm_models.internal_coordinates import InternalCoordinateBondType
-from molecular_qm_util import get_rotatable_bonds
-
-from molecular_qm_search.optimization.models.ga_models import DoubleBondTreatment
+from molecular_qm_search.optimization.ga_method import BaseGA, _to_molecule_list
+from molecular_qm_search.optimization.lib.ga_evaluation import RDKitEvaluator
 
 __all__ = [
     "calculate_lj_energy",
+    "LegacySelectGA",
     "LegacyDiversityGA",
     "generate_ga_select_legacy",
     "prune_conformers_legacy",
@@ -95,12 +94,13 @@ def _element_sigma_sq(molecule: Molecule) -> np.ndarray:
     sigma = (radii[:, np.newaxis] + radii[np.newaxis, :]) * 0.5
     return sigma**2
 
-class LegacyDiversityGA:
-    """ga-select engine port (DiversityGA) operating on ``Molecule`` instances."""
+class LegacySelectGA(BaseGA):
+    """Legacy ga-select policy using the shared BaseGA preparation and lifecycle."""
 
     def __init__(
         self,
         initial_molecule: Molecule,
+        node_runner=None,
         num_confs: int = 50,
         pop_size: int = 100,
         generations: int = 50,
@@ -115,6 +115,9 @@ class LegacyDiversityGA:
         n_prune: int = 10,
         prune_rms_thresh: float = 0.1,
         db_treatment: str = "180+step",
+        evaluator=None,
+        coordinates: Optional[InternalCoordinatesList] = None,
+        artifact_loop=None,
     ):
         if score_method not in ("lj", "ff"):
             raise ValueError(
@@ -124,38 +127,52 @@ class LegacyDiversityGA:
         if db_treatment not in ("ignore", "180+step", "treat-as-single"):
             raise ValueError(f"Unknown double-bond treatment: {db_treatment!r}")
         if not isinstance(initial_molecule, Molecule) or not initial_molecule.atoms:
-            raise ValueError("LegacyDiversityGA requires an initial_molecule with atoms")
-        _require_rdkit()
-        self.initial_molecule = copy.deepcopy(initial_molecule)
-        self.num_confs = int(num_confs)
-        self.pop_size = int(pop_size)
-        self.generations = int(generations)
-        self.mutation_rate = float(mutation_rate)
-        self.crossover_rate = float(crossover_rate)
-        self.dihedral_interval = float(dihedral_interval)
-        self.seed = int(seed)
+            raise ValueError("LegacySelectGA requires an initial_molecule with atoms")
+        if score_method == "lj":
+            _require_rdkit()
         self.forcefield = forcefield
-        self.max_iters = int(max_iters)
         self.threads = int(threads)
         self.score_method = score_method
         self.n_prune = int(n_prune)
-        self.prune_rms_thresh = float(prune_rms_thresh)
-        self.db_treatment = db_treatment
-
-        self.random = random.Random(seed)
+        if self.n_prune < 1:
+            raise ValueError("n_prune must be positive")
+        self.crossover_rate = float(crossover_rate)
+        if not 0 <= self.crossover_rate <= 1:
+            raise ValueError("crossover_rate must lie in [0, 1]")
+        legacy_evaluator = evaluator or RDKitEvaluator(
+            forcefield=forcefield, threads=max(1, self.threads),
+        )
+        super().__init__(
+            initial_mol=initial_molecule,
+            node_runner=node_runner or logging.getLogger("legacy-ga"),
+            num_confs=num_confs,
+            pop_size=pop_size,
+            generations=generations,
+            mutation_rate=mutation_rate,
+            dihedral_interval=dihedral_interval,
+            prune_rms_thresh=prune_rms_thresh,
+            seed=seed,
+            max_iters=max_iters,
+            parallel_children=max(1, self.threads),
+            evaluator=legacy_evaluator,
+            coordinates=coordinates,
+            artifact_loop=artifact_loop,
+            db_treatment=db_treatment,
+            match_double_bonds=True,
+            rotatable_bond_min=-180.0,
+            rotatable_bond_max=180.0,
+        )
+        self.initial_molecule = self.initial_mol
         self.mol: Optional[Molecule] = None
         self.coordinates: Optional[InternalCoordinatesList] = None
         self.sigma_sq: Optional[np.ndarray] = None
-        self.best_stored: List[Molecule] = []
-        self.best_energy_seen = float("inf")
-        self.success_stats = {
-            "mutation": [0, 0],
-            "crossover": [0, 0],
-            "copy": [0, 0],
-            "initial": [0, 0],
-            "ga-select": [0, 0],
-        }
+        self.random = None
+        self.success_stats = {name: [0, 0] for name in (
+            "mutation", "crossover", "copy", "initial", "ga-select",
+        )}
         self.rmsd_history: List[dict] = []
+        self.archive_generations: List[int] = []
+        self._last_archive_generation: Optional[int] = None
 
     @property
     def num_dihedrals(self) -> int:
@@ -163,32 +180,24 @@ class LegacyDiversityGA:
 
     # ------------------------------------------------------------------ setup
     def setup(self):
-        """Relax the template and build the rotatable-dihedral coordinate set."""
-        from molecular_qm_util import evaluate_molecules_rdkit
-
-        optimized = evaluate_molecules_rdkit(
-            [copy.deepcopy(self.initial_molecule)],
-            forcefield=self.forcefield,
-            optimize=True,
-            max_iters=self.max_iters,
-            threads=self.threads,
+        super().setup()
+        self.mol = self.initial_mol
+        self.coordinates = self.template_coords
+        self.random = self.population_generator.random
+        self.sigma_sq = (
+            _element_sigma_sq(self.initial_mol) if self.score_method == "lj" else None
         )
-        self.mol = optimized[0]
 
-        self.coordinates = get_rotatable_bonds(
-            self.mol, match_double_bonds=True, min_value=-180.0, max_value=180.0
-        )
-        if self.db_treatment == "ignore":
-            self.coordinates.elements = [
-                c for c in self.coordinates.elements
-                if c.bond_type != InternalCoordinateBondType.DOUBLE
-            ]
-        elif self.db_treatment == "treat-as-single":
-            for coord in self.coordinates.elements:
-                coord.bond_type = InternalCoordinateBondType.SINGLE
-        for coord in self.coordinates.elements:
-            coord.compute(self.mol)
-        self.sigma_sq = _element_sigma_sq(self.mol)
+    def _replace_search_geometry(self, molecule: Molecule) -> None:
+        super()._replace_search_geometry(molecule)
+        self.initial_molecule = molecule
+        self.mol = molecule
+        self.coordinates = self.template_coords
+        if self.score_method == "lj":
+            self.sigma_sq = _element_sigma_sq(molecule)
+
+    def evaluate_rigid_population(self) -> List[Molecule]:
+        return [self.initial_mol]
 
 
     # ----------------------------------------------- chromosome <-> geometry
@@ -214,8 +223,6 @@ class LegacyDiversityGA:
         realized by the new-repo ``PopulationGenerator`` machinery so that the
         built structure is exactly what the new engine would produce.
         """
-        from molecular_qm_search.optimization.ga_population import PopulationGenerator
-
         base = copy.deepcopy(template if template is not None else self.mol)
         target = copy.deepcopy(self.coordinates)
         for coord, angle in zip(target.elements, chromosome):
@@ -227,74 +234,95 @@ class LegacyDiversityGA:
             wrapped = (float(angle) - low) % span + low
             coord.value = (wrapped - low) / span
             coord.real_values = [wrapped]
-        generator = PopulationGenerator(
-            base,
-            coordinates=target,
-            seed=self.seed,
-            mutation_rate=self.mutation_rate,
-            dihedral_interval=self.dihedral_interval,
-            db_treatment=self.db_treatment,
-        )
+        generator = self.population_generator
+        if [atom.element for atom in base.atoms] != [atom.element for atom in generator.molecule.atoms]:
+            raise ValueError("Chromosome template does not match the GA atom sequence")
         return generator.molecule_from_coordinates(target)
 
-    def _initial_chromosomes(self):
-        """Engine BaseGA initial population: input dihedrals + uniform(-180,180)."""
-        initial = self._chromosome_from_molecule(self.mol)
-        population = [(copy.deepcopy(initial), "initial")]
-        for _ in range(self.pop_size - 1):
-            dev = [self.random.uniform(-180, 180) for _ in initial]
-            new = []
-            for a, d, coord in zip(initial, dev, self.coordinates.elements):
-                if self.db_treatment == "ignore" and coord.bond_type == InternalCoordinateBondType.DOUBLE:
-                    new.append(a)
-                else:
-                    new.append((a + d) % 360.0)
-            population.append((new, "initial"))
-        return population
-
+    def _coordinates_from_chromosome(self, chromosome: Sequence[float]) -> InternalCoordinatesList:
+        return self.coordinates_from_molecule(self._molecule_from_chromosome(chromosome))
 
     # ------------------------------------------------------------ evaluation
-    def evaluate_population(self, population: List[List[float]]):
-        """Return parallel (energy, chromosome) for every individual."""
-        if self.num_dihedrals == 0:
-            raise ValueError("LegacyDiversityGA requires at least one rotatable dihedral")
-
+    def evaluate_population(self, population):
+        """Evaluate coordinate individuals with the selected legacy breeding score."""
+        molecules = [self.molecule_from_coordinates(ind) for ind in population]
         if self.score_method == "lj":
-            results = []
-            for ind in population:
-                coords = _molecule_xyz_matrix(self._molecule_from_chromosome(ind))
-                results.append((calculate_lj_energy(coords, self.sigma_sq), ind))
-            return results
+            if self.sigma_sq is None:
+                raise ValueError("Lennard-Jones radii are not initialized")
+            energies = [
+                calculate_lj_energy(_molecule_xyz_matrix(molecule), self.sigma_sq)
+                for molecule in molecules
+            ]
+            self.evaluated_molecules = molecules
+        else:
+            self.evaluated_molecules = self.evaluate_molecules(molecules)
+            energies = [float(molecule.properties["energy"]) for molecule in self.evaluated_molecules]
+        for energy in energies:
+            if not np.isfinite(energy):
+                raise ValueError(f"Legacy score is not finite: {energy}")
+            self.best_energy_seen = min(self.best_energy_seen, float(energy))
+        return [(float(energy), coords) for energy, coords in zip(energies, population)]
 
-        # full force-field single-point score, threaded (engine --score ff path)
-        from molecular_qm_util import evaluate_molecules_rdkit
-
-        molecules = [self._molecule_from_chromosome(ind) for ind in population]
-        scored = evaluate_molecules_rdkit(
-            molecules, forcefield=self.forcefield, threads=max(1, self.threads)
-        )
-        results = []
-        for molecule, ind in zip(scored, population):
-            energy = float(molecule.properties["energy"])
-            if energy < self.best_energy_seen:
-                self.best_energy_seen = energy
-            results.append((energy, ind))
-        return results
+    def _create_initial_population(self):
+        if self._history:
+            raise ValueError("GA history was already started")
+        initial = self._chromosome_from_molecule(self.initial_mol)
+        generated = []
+        for index in range(self.pop_size):
+            if index == 0:
+                coords = self.coordinates_from_molecule(self.initial_mol)
+            else:
+                deviations = [self.random.uniform(-180.0, 180.0) for _ in initial]
+                chromosome = []
+                for angle, deviation, coord in zip(initial, deviations, self.coordinates.elements):
+                    if self.db_treatment == "ignore" and coord.bond_type == InternalCoordinateBondType.DOUBLE:
+                        chromosome.append(angle)
+                    else:
+                        chromosome.append((angle + deviation) % 360.0)
+                coords = self._coordinates_from_chromosome(chromosome)
+            history_index = len(self._history)
+            self._history.append({"op": "I", "index": history_index})
+            generated.append((coords, "initial", None, history_index))
+        return generated
 
     # ----------------------------------------------------- reproduction
-    def reproduce(self, best_individuals: List[Tuple[List[float], str]], target_size: int):
+    def reproduce(self, best_individuals, target_size: int):
         """Port of engine ``BaseGA.reproduce`` (old per-child operator odds)."""
         new_pop = copy.deepcopy(best_individuals)
         n_dihedrals = self.num_dihedrals
-        parent_vectors = [ind for ind, _ in best_individuals]
+        has_history = bool(best_individuals and len(best_individuals[0]) == 3)
+        parent_vectors = [ind[0] for ind in best_individuals]
+
+        def append_child(chromosome, origin, operation, parents, details=None):
+            if has_history:
+                history_index = len(self._history)
+                record = {"op": operation}
+                if operation == "M":
+                    record.update({
+                        "ancestor": parents[0],
+                        "dihedral": details[0],
+                        "angle": details[1],
+                    })
+                elif operation == "X":
+                    record.update({"a1": parents[0], "a2": parents[1], "cut": details})
+                else:
+                    record["ancestor"] = parents[0]
+                self._history.append(record)
+                new_pop.append((chromosome, origin, history_index))
+            else:
+                new_pop.append((chromosome, origin))
+
         while len(new_pop) < target_size:
             if self.random.random() < self.crossover_rate and len(best_individuals) >= 2:
-                p1, p2 = self.random.sample(parent_vectors, 2)
+                first, second = self.random.sample(best_individuals, 2)
+                p1, p2 = first[0], second[0]
                 point = self.random.randint(0, n_dihedrals - 1)
                 child = list(p1[:point]) + list(p2[point:])
-                new_pop.append((child, "crossover"))
+                parents = (first[2], second[2]) if has_history else (None, None)
+                append_child(child, "crossover", "X", parents, point)
             elif self.random.random() < self.mutation_rate:
-                p = copy.deepcopy(self.random.choice(parent_vectors))
+                parent = self.random.choice(best_individuals)
+                p = copy.deepcopy(parent[0])
                 idx = self.random.randint(0, n_dihedrals - 1)
                 coord = self.coordinates.elements[idx]
                 step = self.random.uniform(-self.dihedral_interval, self.dihedral_interval)
@@ -302,10 +330,14 @@ class LegacyDiversityGA:
                     p[idx] = (180.0 + step) % 360.0
                 else:
                     p[idx] = (p[idx] + step) % 360.0
-                new_pop.append((p, "mutation"))
+                angle = p[idx]
+                parent_index = parent[2] if has_history else None
+                append_child(p, "mutation", "M", (parent_index,), (idx, angle))
             else:
-                p = self.random.choice(parent_vectors)
-                new_pop.append((copy.deepcopy(p), "copy"))
+                parent = self.random.choice(best_individuals)
+                p = copy.deepcopy(parent[0])
+                parent_index = parent[2] if has_history else None
+                append_child(p, "copy", "C", (parent_index,))
         return new_pop
 
     def _pairwise_distance_matrix(self, population: List[List[float]]) -> np.ndarray:
@@ -316,10 +348,16 @@ class LegacyDiversityGA:
 
     def _maxmin_select(self, doubled_population: List[List[float]]) -> List[List[float]]:
         """Greedy MaxMin selection of the diverse half (engine steps 3-5)."""
+        return [
+            copy.deepcopy(doubled_population[index])
+            for index in self._maxmin_indices(doubled_population)
+        ]
+
+    def _maxmin_indices(self, doubled_population: List[List[float]]) -> List[int]:
         n = len(doubled_population)
         target_size = int(n * 0.5)
         if target_size < 1:
-            return [copy.deepcopy(doubled_population[0])]
+            return [0]
         dist = self._pairwise_distance_matrix(doubled_population)
         selected_indices = [0]
         remaining_indices = list(range(1, n))
@@ -329,35 +367,50 @@ class LegacyDiversityGA:
             )
             best_idx_in_remaining = int(np.argmax(min_dists))
             selected_indices.append(remaining_indices.pop(best_idx_in_remaining))
-        return [copy.deepcopy(doubled_population[i]) for i in selected_indices]
+        return selected_indices
 
 
     # ------------------------------------------------------------ selection
     def selection(self, scored_pop, gen: int):
-        """Port of engine ``DiversityGA.selection`` (window + MaxMin half)."""
+        """Apply the legacy energy window, operator odds, and MaxMin selection."""
         if not scored_pop:
-            raise RuntimeError("LegacyDiversityGA.selection received an empty population")
-
-        scored_pop.sort(key=lambda x: x[0])
+            raise RuntimeError("LegacySelectGA.selection received an empty population")
+        scored_pop = sorted(scored_pop, key=lambda item: float(item[0]))
         elite_size = min(len(scored_pop), max(1, int(self.pop_size * 0.2)))
-        for i in range(elite_size):
-            origin = scored_pop[i][2]
-            self.success_stats[origin][0] += 1
-        for _, _, origin in scored_pop:
-            self.success_stats[origin][1] += 1
+        for index, (_, _coords, origin, _history_index) in enumerate(scored_pop):
+            self._count_origin(origin, elite=index < elite_size)
 
-        min_energy = min(scored_pop, key=lambda x: x[0])[0]
+        min_energy = float(scored_pop[0][0])
         threshold = min_energy + 0.1 * abs(min_energy)
-        accepted = [ind for energy, ind, _origin in scored_pop if energy <= threshold]
+        accepted = [
+            (self._chromosome_from_molecule(self.molecule_from_coordinates(coords)), history_index)
+            for energy, coords, _origin, history_index in scored_pop
+            if float(energy) <= threshold
+        ]
         if not accepted:
-            accepted = [min(scored_pop, key=lambda x: x[0])[1]]
+            energy, coords, _origin, history_index = scored_pop[0]
+            accepted = [(
+                self._chromosome_from_molecule(self.molecule_from_coordinates(coords)),
+                history_index,
+            )]
 
-        doubled_population = self.reproduce([(ind, "ga-select") for ind in accepted], 2 * self.pop_size)
-        doubled_population = [ind for ind, _origin in doubled_population]
-
-        before = self._pairwise_distance_matrix(doubled_population)
-        selected = self._maxmin_select(doubled_population)
-        after = self._pairwise_distance_matrix(selected)
+        parents = [(chromosome, "ga-select", history_index) for chromosome, history_index in accepted]
+        doubled = self.reproduce(parents, 2 * self.pop_size)
+        chromosomes = [item[0] for item in doubled]
+        coordinates = [self._coordinates_from_chromosome(chromosome) for chromosome in chromosomes]
+        outcomes = self.evaluate_population(coordinates)
+        if len(outcomes) != len(doubled):
+            raise ValueError(
+                f"Evaluator returned {len(outcomes)} energies for {len(doubled)} legacy offspring"
+            )
+        scored_candidates = [
+            (energy, coords, item[1], item[2])
+            for (energy, coords), item in zip(outcomes, doubled)
+        ]
+        before = self._pairwise_distance_matrix(chromosomes)
+        selected_indices = self._maxmin_indices(chromosomes)
+        selected_chromosomes = [chromosomes[index] for index in selected_indices]
+        after = self._pairwise_distance_matrix(selected_chromosomes)
         self.rmsd_history.append({
             "gen": gen,
             "high_before": float(np.max(before)) if len(before) else 0.0,
@@ -365,91 +418,85 @@ class LegacyDiversityGA:
             "high_after": float(np.max(after)) if len(after) else 0.0,
             "low_after": float(np.min(after)) if len(after) else 0.0,
         })
-        label = "LJ" if self.score_method == "lj" else "FF"
-        print(
-            f"\rGen {gen:3d} | RMSD before "
-            f"[low={(np.min(before) if len(before) else 0):8.4f}, "
-            f"high={(np.max(before) if len(before) else 0):8.4f}] | after "
-            f"[low={(np.min(after) if len(after) else 0):8.4f}, "
-            f"high={(np.max(after) if len(after) else 0):8.4f}] | "
-            f"Min {label} = {min_energy:10.4f}, Acc = {len(accepted):3d}",
-            end="", flush=True,
+        self._report(
+            f"Legacy generation {gen}: best breeding score {min_energy:.6g}; "
+            f"{len(accepted)} accepted within the legacy energy window; "
+            f"MaxMin selected {len(selected_indices)} of {len(doubled)} candidates."
         )
-        return [(ind, "ga-select") for ind in selected]
+        return [
+            (coords, origin, energy, history_index)
+            for energy, coords, origin, history_index in (
+                scored_candidates[index] for index in selected_indices
+            )
+        ]
 
     # ------------------------------------------------------- archive/pruning
-    def post_generation_hook(self, population: List[List[float]], gen: int):
-        """Full FF relaxation + archive merge/prune every ``n_prune`` generations."""
-        if gen <= 0 or gen % self.n_prune != 0:
+    def post_generation_hook(self, population, gen: int, force_prune: bool = False):
+        """Relax selected geometries and merge them into the legacy archive."""
+        if not force_prune and (gen <= 0 and self._last_archive_generation is not None):
             return
-        from molecular_qm_util import evaluate_molecules_rdkit
-
-        candidates = [self._molecule_from_chromosome(ind) for ind in population]
-        optimized = evaluate_molecules_rdkit(
-            candidates,
-            forcefield=self.forcefield,
-            optimize=True,
-            max_iters=self.max_iters,
-            threads=self.threads,
-        )
-        temp_ranked = []
-        for molecule in optimized:
-            energy = float(molecule.properties["energy"])
-            if energy < self.best_energy_seen:
-                self.best_energy_seen = energy
-            temp_ranked.append(molecule)
-
+        if not force_prune and gen > 0 and gen % self.n_prune != 0:
+            return
+        candidates = [self.molecule_from_coordinates(coords) for coords in population]
+        optimized = self.evaluate_molecules(candidates, optimize=True, max_iters=self.max_iters)
+        temp_ranked = [
+            molecule for molecule in optimized if not self._force_field_discarded(molecule)
+        ]
+        for molecule in temp_ranked:
+            molecule.properties["energy_method"] = "ff"
+            molecule.properties["energy_unit"] = "kcal/mol"
+            self.best_energy_seen = min(
+                self.best_energy_seen, float(molecule.properties["energy"]),
+            )
         combined = list(self.best_stored) + temp_ranked
         combined.sort(key=lambda m: float(m.properties["energy"]))
-        self.best_stored = prune_conformers_legacy(
+        if not combined:
+            raise ValueError("Legacy force-field relaxation produced no archive conformers")
+        self.best_stored = _to_molecule_list(prune_conformers_legacy(
             combined, self.prune_rms_thresh, self.coordinates
-        )[: self.num_confs]
-
-    # ------------------------------------------------------------ run/finalize
-    def run(self):
-        self.setup()
-        if self.num_dihedrals == 0:
-            raise ValueError(
-                "Legacy ga-select requires a template with at least one rotatable dihedral"
-            )
-        print(
-            f"\n--- GA Parameters ---\nPopulation:     {self.pop_size}\n"
-            f"Generations:    {self.generations}\n"
-            f"Mutation Rate:  {self.mutation_rate}\n"
-            f"Crossover Rate: {self.crossover_rate}\n"
-            f"Dihedral Step:  {self.dihedral_interval}\n"
-            f"Forcefield:     {self.forcefield} (Max Iters: {self.max_iters})\n"
-            f"Threads:        {self.threads}\n"
-            f"Seed:           {self.seed}\n"
-            f"Prune Every:    {self.n_prune}\n"
-            f"Prune RMS:      {self.prune_rms_thresh}\n"
-            f"Score Function: {self.score_method} "
-            f"({'legacy Lennard-Jones' if self.score_method == 'lj' else 'full force-field single-point'})\n"
-            f"Rotatable Bonds: {self.num_dihedrals}\n---------------------"
+        )[: self.num_confs])
+        self._last_archive_generation = gen
+        self.archive_generations.append(gen)
+        self._report(
+            f"Legacy conformer archive updated at generation {gen}: "
+            f"{len(self.best_stored)} unique optimized conformers."
         )
 
-        population = self._initial_chromosomes()
-        for gen in range(self.generations + 1):
-            pop_coords = [ind for ind, _origin in population]
-            scored_pop = self.evaluate_population(pop_coords)
-            scored_with_labels = [
-                (scored_pop[i][0], scored_pop[i][1], population[i][1])
-                for i in range(len(population))
-            ]
-            population = self.selection(scored_with_labels, gen)
-            self.post_generation_hook([ind for ind, _origin in population], gen)
-        print()
-        return self.finalize([ind for ind, _origin in population])
+    # ------------------------------------------------------------ run/finalize
+    @property
+    def energy_provenance(self) -> str:
+        return "optimized_geometry"
 
-    def finalize(self, population: List[List[float]]):
-        """Engine ``DiversityGA.finalize``: ensure a final archive prune exists."""
-        if self.generations % self.n_prune != 0:
-            self.post_generation_hook(population, self.generations - 1)
-        print("\n--- GA Success Rates (Elite Survival) ---")
-        for origin, counts in self.success_stats.items():
-            rate = (counts[0] / counts[1] * 100) if counts[1] > 0 else 0
-            print(f"{origin:<15}: {rate:6.2f}% ({counts[0]}/{counts[1]})")
-        return list(self.best_stored)
+    @property
+    def seed_population_description(self) -> str:
+        return (
+            "Legacy seed population randomized around the minimized input geometry. "
+            "Mutation, crossover, and copy retain the legacy operator odds."
+        )
+
+    def run(self) -> MoleculeList:
+        return super().run()
+
+    def finalize(self, population) -> MoleculeList:
+        """Ensure the final generation reaches the archive, even off cadence."""
+        if self._last_archive_generation != self.generations:
+            self.post_generation_hook(
+                [coords for coords, _, _, _ in population],
+                self.generations,
+                force_prune=True,
+            )
+        if not self.best_stored:
+            raise ValueError("Legacy conformer archive is empty")
+        molecules = sorted(
+            list(self.best_stored), key=lambda molecule: float(molecule.properties["energy"]),
+        )[: self.num_confs]
+        for molecule in molecules:
+            molecule.properties["energy_method"] = "ff"
+            molecule.properties["energy_unit"] = "kcal/mol"
+        return _to_molecule_list(molecules)
+
+
+LegacyDiversityGA = LegacySelectGA
 
 
 def prune_conformers_legacy(
@@ -509,7 +556,7 @@ def _attach_legacy_properties(molecules: Sequence[Molecule], energy_method: str 
     return result
 
 
-def _apply_stereo_filter(ga: LegacyDiversityGA, ranked: Sequence[Molecule], validate_stereo: bool, keep_rs):
+def _apply_stereo_filter(ga: LegacySelectGA, ranked: Sequence[Molecule], validate_stereo: bool, keep_rs):
     """Post-process *ranked* with the stereochemistry filter (engine wrapper)."""
     if not (validate_stereo or keep_rs):
         return list(ranked)
@@ -537,9 +584,13 @@ def generate_ga_select_legacy(
     db_treatment: str = "180+step",
     validate_stereo: bool = False,
     keep_rs=None,
+    evaluator=None,
+    coordinates: Optional[InternalCoordinatesList] = None,
+    node_runner=None,
+    artifact_loop=None,
 ) -> List[Molecule]:
     """Run the ported ga-select engine and return energy-ranked Molecule list."""
-    ga = LegacyDiversityGA(
+    ga = LegacySelectGA(
         initial_molecule=initial_molecule,
         num_confs=num_confs,
         pop_size=pop_size,
@@ -555,6 +606,10 @@ def generate_ga_select_legacy(
         n_prune=n_prune,
         prune_rms_thresh=prune_rms,
         db_treatment=db_treatment,
+        evaluator=evaluator,
+        coordinates=coordinates,
+        node_runner=node_runner,
+        artifact_loop=artifact_loop,
     )
     ranked = ga.run()
     ranked = _apply_stereo_filter(ga, ranked, validate_stereo, keep_rs)

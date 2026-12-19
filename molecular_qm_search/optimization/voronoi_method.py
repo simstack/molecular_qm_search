@@ -24,6 +24,10 @@ def assign_neighbor_graph(node_runner, edges) -> SimpleTable:
 class VoronoiNeighborSearch(StandardGA):
     """Score conformers, then cross only pairs that share a weighted Voronoi face."""
 
+    @property
+    def prepare_input_geometry(self) -> bool:
+        return False
+
     def __init__(self, initial_mol, node_runner, *, weight_temperature, n_witnesses, neighbor_gap, **kwargs):
         if not np.isfinite(weight_temperature) or weight_temperature <= 0:
             raise ValueError(

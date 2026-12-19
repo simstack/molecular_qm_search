@@ -8,6 +8,7 @@ from molecular_qm_models import Atom, Molecule, InternalCoordinatesList, Interna
 from molecular_qm_models.internal_coordinates import InternalCoordinateBondType
 from molecular_qm_search.optimization.ga_population import PopulationGenerator
 from molecular_qm_search.optimization.ga_method import StandardGA, MinimizingGA, DiversityGA
+from molecular_qm_search.optimization.legacy_ga import LegacySelectGA
 from molecular_qm_search.optimization.lib.ga_evaluation import RDKitEvaluator, validate_results
 
 
@@ -144,21 +145,27 @@ def test_double_bond_mutation_flips_relative_to_parent(molecule, coordinates):
     assert (after - before) % 1 == pytest.approx(0.5)
 
 
-@pytest.mark.parametrize("ga_class", [StandardGA, MinimizingGA, DiversityGA])
+@pytest.mark.parametrize("ga_class", [StandardGA, MinimizingGA, DiversityGA, LegacySelectGA])
 def test_modes_use_injected_backend_and_preserve_final_geometry(
     ga_class, molecule, coordinates, tmp_path, monkeypatch
 ):
     monkeypatch.chdir(tmp_path)
     evaluator = Evaluator()
+    options = {}
+    if ga_class is LegacySelectGA:
+        options.update(score_method="ff", n_prune=3)
     ga = ga_class(molecule, logging.getLogger("test"), evaluator=evaluator,
                   coordinates=coordinates, pop_size=3, num_confs=2, generations=1,
-                  mutation_rate=1.0)
+                  mutation_rate=1.0, **options)
     ga.setup()
     assert evaluator.calls == []
     result = ga.run()
     assert result
+    assert evaluator.calls[0] == ("optimize", 1, ga.max_iters)
+    assert all(m.properties["energy_unit"] == "kcal/mol" for m in result)
+    expected_provenance = "single_point_score" if ga_class is StandardGA else "optimized_geometry"
+    assert all(m.properties["energy_provenance"] == expected_provenance for m in result)
     if ga_class is StandardGA:
-        assert evaluator.calls[0] == ("optimize", 1, ga.max_iters)
         assert all(call[0] != "optimize" for call in evaluator.calls[1:])
         assert any(call[0] == "score" for call in evaluator.calls)
         assert all(m.properties["energy"] == 5.0 for m in result)
@@ -171,6 +178,29 @@ def test_modes_use_injected_backend_and_preserve_final_geometry(
             assert any(call[0] == "score" for call in evaluator.calls)
 
 
+def test_all_modes_share_prepared_geometry_and_torsions(molecule, coordinates, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    prepared_seeds = []
+    for ga_class in (StandardGA, MinimizingGA, DiversityGA, LegacySelectGA):
+        evaluator = Evaluator()
+        options = {"score_method": "ff", "n_prune": 3} if ga_class is LegacySelectGA else {}
+        ga = ga_class(
+            molecule, logging.getLogger("shared-seed"), evaluator=evaluator,
+            coordinates=coordinates, pop_size=2, num_confs=2, generations=0,
+            **options,
+        )
+
+        ga.run()
+
+        geometry = tuple(
+            (atom.x, atom.y, atom.z) for atom in ga.initial_mol.atoms
+        )
+        torsions = tuple(float(coord.real_values[0]) for coord in ga.template_coords.elements)
+        prepared_seeds.append((geometry, torsions))
+
+    assert all(seed == prepared_seeds[0] for seed in prepared_seeds[1:])
+
+
 def test_rigid_molecule_uses_backend_without_rdkit(molecule, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     evaluator = Evaluator()
@@ -180,6 +210,85 @@ def test_rigid_molecule_uses_backend_without_rdkit(molecule, tmp_path, monkeypat
     assert len(result) == 1
     assert evaluator.calls == [("optimize", 1, 500), ("score", 1)]
     assert result[0].atoms[0].y == 1.01
+
+
+def test_legacy_select_uses_the_shared_prepared_geometry(molecule, coordinates, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    evaluator = Evaluator()
+    ga = LegacySelectGA(
+        molecule, evaluator=evaluator, coordinates=coordinates,
+        node_runner=logging.getLogger("legacy-seed"), pop_size=2, num_confs=2,
+        generations=0, score_method="ff", n_prune=2,
+    )
+
+    ga.setup()
+    assert evaluator.calls == []
+    result = ga.run()
+
+    assert result
+    assert evaluator.calls[0] == ("optimize", 1, ga.max_iters)
+    assert all(item.properties["energy_unit"] == "kcal/mol" for item in result)
+    assert all(item.properties["energy_provenance"] == "optimized_geometry" for item in result)
+
+
+def test_legacy_select_short_run_updates_archive(molecule, coordinates, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    class CountingEvaluator(Evaluator):
+        def __init__(self):
+            super().__init__()
+            self.optimized_counts = []
+
+        def optimize(self, molecules, *, max_iters):
+            self.optimized_counts.append(len(molecules))
+            return super().optimize(molecules, max_iters=max_iters)
+
+    evaluator = CountingEvaluator()
+    ga = LegacySelectGA(
+        molecule, evaluator=evaluator, node_runner=logging.getLogger("legacy-short"),
+        coordinates=coordinates, pop_size=2, num_confs=2,
+        generations=1, score_method="ff", n_prune=3,
+    )
+
+    result = ga.run()
+
+    assert result
+    assert evaluator.optimized_counts[0] == 1
+    assert ga.archive_generations == [0, 1]
+    assert result[0].properties["energy_unit"] == "kcal/mol"
+
+
+def test_legacy_select_accepts_rigid_molecule(molecule):
+    evaluator = Evaluator()
+    ga = LegacySelectGA(
+        molecule, evaluator=evaluator, node_runner=logging.getLogger("legacy-rigid"),
+        coordinates=InternalCoordinatesList(), pop_size=2, num_confs=2,
+        generations=0, score_method="ff", n_prune=3,
+    )
+
+    result = ga.run()
+
+    assert len(result) == 1
+    assert evaluator.calls == [("optimize", 1, ga.max_iters)]
+    assert result[0].properties["energy_unit"] == "kcal/mol"
+
+
+def test_legacy_copy_lineage_is_reported_as_copy(molecule, coordinates):
+    ga = LegacySelectGA(
+        molecule, evaluator=Evaluator(), coordinates=coordinates,
+        node_runner=logging.getLogger("legacy-copy"), mutation_rate=0,
+        crossover_rate=0, score_method="ff",
+    )
+    ga.random = random.Random(1)
+    ga._history = [{"op": "I", "index": 0}]
+
+    offspring = ga.reproduce([([0.0], "ga-select", 0)], 2)
+    ga._remember_conformation_energies([
+        (coordinates, offspring[1][1], 1.0, offspring[1][2])
+    ])
+
+    assert ga._history[offspring[1][2]]["op"] == "C"
+    assert "C,0" in ga._conformation_rows[0]["history"]
 
 
 def test_smart_optimization_preserves_order_and_partial_results(molecule, coordinates):

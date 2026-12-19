@@ -20,20 +20,34 @@ class GenerationSnapshotGA(StandardGA):
         super().__init__(*args, **kwargs)
         self.generation_molecules: list[MoleculeList] = []
 
-    def selection(self, scored_pop, gen):
-        scored_pop.sort(key=lambda item: item[0])
-        if not scored_pop:
+    def on_scored_population(self, population, gen):
+        population = sorted(population, key=lambda item: item[0])
+        if not population:
             raise ValueError(f"Generation {gen} has no conformers")
-        molecules = MoleculeList()
-        for energy, coords, origin, _history_index in scored_pop:
-            conformer = self.molecule_from_coordinates(coords)
+        molecules = [
+            self.molecule_from_coordinates(coords)
+            for _energy, coords, _origin, _history_index in population
+        ]
+        self._capture_generation(molecules, population, gen)
+
+    def on_rigid_population(self, molecules, gen):
+        population = [
+            (float(molecule.properties["energy"]), None, "initial", 0)
+            for molecule in molecules
+        ]
+        self._capture_generation(molecules, population, gen)
+
+    def _capture_generation(self, molecules, population, gen):
+        snapshot = MoleculeList()
+        for molecule, (energy, _coords, origin, _history_index) in zip(molecules, population):
+            conformer = Molecule.from_molecule(molecule)
             conformer.properties["energy"] = float(energy)
+            conformer.properties["energy_unit"] = "kcal/mol"
             conformer.properties["origin"] = origin
             conformer.properties["generation"] = int(gen)
             conformer.properties["label"] = f"gen {gen} {origin} {float(energy):.4g}"
-            molecules.add_molecule(conformer)
-        self.generation_molecules.append(molecules)
-        return super().selection(scored_pop, gen)
+            snapshot.add_molecule(conformer)
+        self.generation_molecules.append(snapshot)
 
 
 def ga_generation_lists(
@@ -77,7 +91,7 @@ def ga_generation_lists(
         artifact_loop=artifact_loop,
     )
     ga.run()
-    expected = GA_INSPECTION_GENERATIONS + 1
+    expected = GA_INSPECTION_GENERATIONS + 1 if ga.template_coords.elements else 1
     if len(ga.generation_molecules) != expected:
         raise ValueError(
             f"Expected {expected} GA generations, captured {len(ga.generation_molecules)}"
