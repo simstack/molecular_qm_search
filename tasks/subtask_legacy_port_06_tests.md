@@ -4,13 +4,13 @@
 > `mastertask_orca_integration.md`):** the port's unit tests (`test_legacy_ga.py`,
 > `test_legacy_node.py`, `test_legacy_stereochemistry.py`, `_legacy_helpers.py`)
 > were RELOCATED to the user/application repo `conformer-optimization-testing`
-> (`tests/`), which pins this branch as its `molecular_qm_search` dependency.
+> (`../tests`), which pins this branch as its `molecular_qm_search` dependency.
 > They now run there via `uv run pytest tests`. This file documents the original
 > search-repo-side test work; the app repo's subtask docs carry the current state.
 
 ## Plan
 
-Read: mastertask acceptance A1–A6, `tests/test_ga.py`,
+Read: mastertask acceptance A1–A6, `../tests/test_ga.py`,
 `tests/test_ga_node.py`, `tests/test_ga_evaluation.py` (existing fixtures and
 node-test conventions; SimpleNamespace runner + `.__wrapped__` dispatch).
 
@@ -42,5 +42,5 @@ A deterministic `seeded_molecule` helper (`tests/_legacy_helpers.py`) replaces
 the flaky unseeded `smiles_to_molecule` embedding in all legacy tests
 (pytest run once produced an empty Molecule from an unseeded embed). Full
 suite: `133 passed, 8 failed, 1 skipped` — the 8 failures are the identical
-pre-existing missing-`data/test1.xyz` fixture errors (verified unchanged from
+pre-existing missing-`../data/test1.xyz` fixture errors (verified unchanged from
 `main`; no regressions).

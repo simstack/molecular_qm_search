@@ -2,7 +2,7 @@
 
 ## Plan
 
-Read: mastertask (decisions D1–D8), `molecular_qm_search/optimization/models/ga_models.py`
+Read: mastertask (decisions D1–D8), `../molecular_qm_search/optimization/models/ga_models.py`
 (new repo config conventions).
 
 Add to `ga_models.py` (the existing `GAConfig` / `GAConformerParameters` stay

@@ -7,7 +7,7 @@ Read: mastertask D3/D4/D5, old engine `ga_conformers.py` (BaseGA/DiversityGA,
 `ga_population.py` (`PopulationGenerator`, `dihedral_rmsd`), `lib/ga_evaluation.py`
 (`MoleculeEvaluator`, `RDKitEvaluator`, `validate_results`).
 
-New module `molecular_qm_search/optimization/legacy_ga.py`:
+New module `../molecular_qm_search/optimization/legacy_ga.py`:
 
 - `calculate_lj_energy(coords, sigma_sq, epsilon=0.1)` — verbatim port.
 - `LegacyDiversityGA`:

@@ -15,7 +15,7 @@ search are compared:
 | | `simstack-crest` (old / established) | `molecular_qm_search` (new) |
 |---|---|---|
 | Repo | `/home_w/dullinger/confgen/simstack-crest` — **branch `bond-aware-approach`**, HEAD `eadc422` (see §1.1 for the branch caveat) | `/home_w/dullinger/confgen/molecular_qm_search` (HEAD `2bb40c0`) |
-| How it is run | CLI inside the `simstack-crest` apptainer image; simstack-workflows call it through `generate_conformers_ga_generalized` (`../../simstack_model_for_production_alternative/simstack-model/.../conformer_generation/conformer_generation.py`), which builds a `run_ga.py` command line | Native SimStack node `run_ga_conformer_gen(config: GAConfig)` in `molecular_qm_search/optimization/ga.py` |
+| How it is run | CLI inside the `simstack-crest` apptainer image; simstack-workflows call it through `generate_conformers_ga_generalized` (`../../simstack_model_for_production_alternative/simstack-model/.../conformer_generation/conformer_generation.py`), which builds a `run_ga.py` command line | Native SimStack node `run_ga_conformer_gen(config: GAConfig)` in `../molecular_qm_search/optimization/ga.py` |
 | CLI entry point | `run_ga.py --smiles|--xyz_inp|--sdf_inp --mode {ga,ga-min,ga-select} ...` | n/a (node, no CLI) |
 | GA engine | `conformer_generator/ga_conformers.py` (`BaseGA`, `StandardGA`, `MinimizingGA`, `DiversityGA`) | `optimization/ga_method.py` (same class names) + `optimization/ga_population.py` + `optimization/lib/ga_evaluation.py` |
 | Molecule representation | RDKit `Chem.Mol` (`RankedConformer` dataclass), 3D built from SMILES (ETKDGv3, OpenBabel fallback) or read from `--xyz_inp`/`--sdf_inp` | `molecular_qm_models.Molecule` / `MoleculeList` / `InternalCoordinatesList` — different molecule definition, as noted, **not** a functional difference |
@@ -55,7 +55,7 @@ output, even though the GA core is not affected:
     (`RankedConformer` itself is unchanged).
   - `conformer_generator/write_ranked_sdf.py`: `label`/`DIASTEREOMER`/
     `RANK` SDF properties and readable entry titles (cosmetic output change);
-    `conformer_generator/__init__.py` re-exports the new modules; `README.md`
+    `conformer_generator/__init__.py` re-exports the new modules; `../README.md`
     documents the diastereomer feature.
   - The GA parameter plumbing in `run_ga.py` was refactored into
     `ga_call_kwargs` when the diastereomer path was added; the kwargs passed
@@ -343,7 +343,7 @@ by `validate_ga_sources`); the old node additionally supports `use_file_upload` 
   `lj_score_only` scoring toggle) and node
   `generate_conformers_ga_generalized_energy` in
   `simstack_model_for_production_alternative/.../conformer_generation.py`.
-- New backend: `molecular_qm_search/optimization/ga_method.py`,
+- New backend: `../molecular_qm_search/optimization/ga_method.py`,
   `ga_population.py`, `models/ga_models.py` (`GAConfig`, `GAConformerParameters`),
   `lib/ga_evaluation.py`, `lib/ga_smart_optimizer.py`, node
   `molecular_qm_search/optimization/ga.py` (`run_ga_conformer_gen`).

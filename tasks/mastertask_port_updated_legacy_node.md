@@ -79,7 +79,7 @@ not implemented in this pass; the plan lives in `subtask_legacy_port_07`.
 | base commit | `main` `2bb40c0` "feat: save energy-versus-iteration charts for discarded force-field optimizations" |
 | engine source of truth | `/home_w/dullinger/confgen/simstack-crest` v0.5.0 (`conformer_generator/ga_conformers.py`, `ga_diastereomers.py`, `stereochemistry.py`, `prune_conformers.py`) |
 | old model node source of truth | `simstack-model/applications/electronic_structure/conformer_generation/conformer_generation.py` (`ConformerGenerationGAConfigEnergy`, `generate_conformers_ga_generalized_energy`) |
-| new node conventions | `molecular_qm_search/optimization/ga.py`, `models/ga_models.py`, `lib/ga_evaluation.py`, `optimization/ga_population.py` |
+| new node conventions | `../molecular_qm_search/optimization/ga.py`, `models/ga_models.py`, `lib/ga_evaluation.py`, `optimization/ga_population.py` |
 | ORCA plan source of truth | old `orca.py` `orca_jinja` / `many_orca_jobs_from_smiles.py` `many_orca_jobs_from_single_xyz_cluster_and_gather`; new `molecular_qm_orca/orca.py` `@node orca` |
 
 ## 4. Tracking table
@@ -87,10 +87,10 @@ not implemented in this pass; the plan lives in `subtask_legacy_port_07`.
 | # | step | files | status |
 |---|---|---|---|
 | 1 | branch + mastertask + subtask 01 baseline | docs | ✅ done |
-| 2 | `GALegacyConfig` config model | `molecular_qm_search/optimization/models/ga_models.py` | ✅ done |
-| 3 | `LegacyDiversityGA` engine | `molecular_qm_search/optimization/legacy_ga.py` | ✅ done |
+| 2 | `GALegacyConfig` config model | `../molecular_qm_search/optimization/models/ga_models.py` | ✅ done |
+| 3 | `LegacyDiversityGA` engine | `../molecular_qm_search/optimization/legacy_ga.py` | ✅ done |
 | 4 | stereochemistry + diastereomer orchestration | `optimization/legacy_stereochemistry.py`, `optimization/legacy_ga_diastereomers.py` | ✅ done |
-| 5 | node `run_ga_conformer_gen_legacy` | `molecular_qm_search/optimization/ga_legacy.py` | ✅ done |
+| 5 | node `run_ga_conformer_gen_legacy` | `../molecular_qm_search/optimization/ga_legacy.py` | ✅ done |
 | 6 | strict in-repo tests | `tests/test_legacy_*.py` (+ config/UI checks) | ✅ done (21 new, full suite green +8 pre-existing env failures unchanged) |
 | 7 | ORCA multi-job plan (old orca_jinja → new molecular_qm_orca) | `subtask_legacy_port_07_*.md` | ✅ done |
 | 8 | full pytest run, docs update, commit + push | repo | ✅ done (133 passed / 8 pre-existing failures; branch `0b49582` pushed) |
@@ -113,7 +113,7 @@ Acceptance:
 - A4 Diastereomer orchestration: 2-center molecule → ≥ 2 labeled runs; meso dedupe;
   enantiomer filtering; `keep_rs` restriction; achiral → single run.
 - A5 `validate_stereo` rejects conformers whose own 3D assignment flipped.
-- A6 Existing tests (`tests/`) still green; `GAConfig` untouched.
+- A6 Existing tests (`../tests`) still green; `GAConfig` untouched.
 - A7 ORCA plan maps old `orca_jinja` inputs/templates → new `QMInput` +
   `molecular_qm_orca.orca` + gather/cluster from old `cluster_and_gather`.
 

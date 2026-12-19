@@ -5,7 +5,7 @@
 Read: mastertask D5, old `stereochemistry.py` (all ~633 lines) and
 `ga_diastereomers.py` (all ~360 lines).
 
-New module `molecular_qm_search/optimization/legacy_stereochemistry.py`:
+New module `../molecular_qm_search/optimization/legacy_stereochemistry.py`:
 
 - Vendored verbatim RDKit-domain helpers from the old engine: `_get_3d_mol`,
   `detect_SR`, `rs_assignment_for_centers`, `rs_values`, `_get_atom_label`,
@@ -19,7 +19,7 @@ New module `molecular_qm_search/optimization/legacy_stereochemistry.py`:
   `filter_molecules_by_stereo` (analogue of the old
   `filter_ranked_conformers_by_stereo` over a Molecule list).
 
-New module `molecular_qm_search/optimization/legacy_ga_diastereomers.py`:
+New module `../molecular_qm_search/optimization/legacy_ga_diastereomers.py`:
 
 - `DiastereomerLegacyResult` (rs_assignment, atom_indices, conformers
   Molecule list, workdir).

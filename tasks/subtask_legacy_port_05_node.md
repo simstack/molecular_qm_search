@@ -7,7 +7,7 @@ Read: mastertask D6/D7, new `optimization/ga.py` node conventions
 ``generate_conformers_ga_generalized_energy`` (config→engine mapping, output
 layout).
 
-New module ``molecular_qm_search/optimization/ga_legacy.py``:
+New module ``../molecular_qm_search/optimization/ga_legacy.py``:
 
 - ``run_ga_conformer_gen_legacy(config: GALegacyConfig, **kwargs) ->
   SimstackResult``:

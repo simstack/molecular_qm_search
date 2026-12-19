@@ -61,7 +61,7 @@ config: GALegacyConfig            # legacy ga-select (single or all diastereomer
   (and the models/psi4/dftb sisters are already deps).
 - `molecular_qm_orca`: switch `QMInput`/`QMResult` imports from
   `applications.electronic_structure` to `molecular_qm_models`.
-- New tests under `tests/` marked `integration` (needs the ORCA container), plus
+- New tests under `../tests` marked `integration` (needs the ORCA container), plus
   unit tests for the fan-out/gather mapping with a stub `orca` node and for the
   RMSD/energy clustering helper.
 
