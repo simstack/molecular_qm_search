@@ -1442,10 +1442,17 @@ def test_generation_zero_discard_saves_two_optimization_energy_charts(
 
 @pytest.mark.parametrize("ga_class", [StandardGA, MinimizingGA, DiversityGA])
 def test_real_rdkit_ga_smoke(ga_class, tmp_path, monkeypatch):
-    from molecular_qm_util import smiles_to_molecule, evaluate_molecules_rdkit
+    from molecular_qm_util import evaluate_molecules_rdkit
+    from rdkit import Chem
+    from rdkit.Chem import AllChem
 
     monkeypatch.chdir(tmp_path)
-    ga = ga_class(smiles_to_molecule("CCCC"), logging.getLogger("test"),
+    embedded = Chem.AddHs(Chem.MolFromSmiles("CCCC"))
+    embedding = AllChem.ETKDG()
+    embedding.randomSeed = 42
+    assert AllChem.EmbedMolecule(embedded, embedding) == 0
+    initial_molecule = Molecule.from_sdf(Chem.MolToMolBlock(embedded))
+    ga = ga_class(initial_molecule, logging.getLogger("test"),
                   pop_size=3, num_confs=2, generations=0, parallel_children=1, max_iters=100,
                   mutation_rate=1.0)
     result = list(ga.run())

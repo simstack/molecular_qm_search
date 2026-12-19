@@ -103,8 +103,8 @@ mutates them like single bonds. `rotatable_bond_min` and
 
 ## Tests
 
-Run `uv run --no-sync python -m pytest tests` in an environment with the current
-sister packages installed. Tests cover population generation, shared seed and
+Run `uv run --locked python -m pytest tests` to synchronize dependencies from
+`uv.lock` before testing. Tests cover population generation, shared seed and
 output contracts, modern and legacy GA paths, checkpoints, node dispatch,
 generation inspection, evaluator contracts, and quantum energy conversion.
 Quantum adapter tests use stub nodes; they do not launch DFTB+ or xTB binaries.
