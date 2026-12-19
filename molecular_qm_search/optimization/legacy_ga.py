@@ -560,7 +560,7 @@ def _apply_stereo_filter(ga: LegacySelectGA, ranked: Sequence[Molecule], validat
     """Post-process *ranked* with the stereochemistry filter (engine wrapper)."""
     if not (validate_stereo or keep_rs):
         return list(ranked)
-    from molecular_qm_search.optimization.legacy_stereochemistry import filter_molecules_by_stereo
+    from molecular_qm_search.optimization.stereochemistry import filter_molecules_by_stereo
 
     return filter_molecules_by_stereo(list(ranked), ga.mol, expected=keep_rs)
 

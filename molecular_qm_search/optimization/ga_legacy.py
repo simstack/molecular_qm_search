@@ -2,7 +2,7 @@
 simstack-crest energy node).
 
 This node runs the ported ``generate_ga_select_legacy`` /
-``generate_all_diastereomers_legacy`` engines on the new molecule types and
+``generate_all_diastereomers`` engines on the new molecule types and
 returns the results with the legacy property layout (``energy`` kcal/mol,
 ``energy_method``, ``rank``, ``conf_id``, ``diastereomer``) plus an SDF output
 file in the old layout (``ENERGY_KCAL_MOL`` / ``RANK`` / ``CONF_ID`` /
@@ -23,9 +23,9 @@ from molecular_qm_models import Molecule, MoleculeList
 from molecular_qm_util import molecule_to_rdkit
 
 from molecular_qm_search.optimization.legacy_ga import generate_ga_select_legacy
-from molecular_qm_search.optimization.legacy_ga_diastereomers import (
-    generate_all_diastereomers_legacy,
-    write_diastereomer_sdf_legacy,
+from molecular_qm_search.optimization.ga_diastereomers import (
+    generate_all_diastereomers,
+    write_diastereomer_sdf,
 )
 from molecular_qm_search.optimization.models.ga_models import GALegacyConfig
 
@@ -112,7 +112,7 @@ async def run_ga_conformer_gen_legacy(config: GALegacyConfig, **kwargs) -> Simst
 
     if config.generate_all_diastereomers:
         results = await asyncio.to_thread(
-            generate_all_diastereomers_legacy,
+            generate_all_diastereomers,
             config.initial_molecule,
             out_root=config.dia_out_root,
             max_centers=config.max_centers,
@@ -137,7 +137,7 @@ async def run_ga_conformer_gen_legacy(config: GALegacyConfig, **kwargs) -> Simst
         out_path = Path(config.out)
         try:
             if config.generate_all_diastereomers:
-                write_diastereomer_sdf_legacy(
+                write_diastereomer_sdf(
                     results, out_path, top_n=config.num_confs
                 )
             else:

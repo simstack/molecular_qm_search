@@ -28,20 +28,20 @@ from molecular_qm_models import Molecule
 from molecular_qm_util import molecule_to_rdkit, rdkit_to_molecule
 
 from molecular_qm_search.optimization.legacy_ga import generate_ga_select_legacy
-from molecular_qm_search.optimization.legacy_stereochemistry import (
+from molecular_qm_search.optimization.stereochemistry import (
     detect_SR,
     filter_enantiomer_duplicates,
     switch_configuration_at_center,
 )
 
 __all__ = [
-    "DiastereomerLegacyResult",
-    "generate_all_diastereomers_legacy",
-    "write_diastereomer_sdf_legacy",
+    "DiastereomerResult",
+    "generate_all_diastereomers",
+    "write_diastereomer_sdf",
 ]
 
 
-class DiastereomerLegacyResult:
+class DiastereomerResult:
     """One diastereomer GA run: R/S assignment, centers and conformers."""
 
     def __init__(self, rs_assignment: Sequence[str], atom_indices: Sequence[int],
@@ -89,12 +89,12 @@ def _build_variant(
             current = _actual_rs_in_order(variant, center_indices)
     return variant
 
-def generate_all_diastereomers_legacy(
+def generate_all_diastereomers(
     initial_molecule: Molecule,
     out_root: str = "ga_diastereomers",
     max_centers: int = 8,
     **ga_kwargs,
-) -> List[DiastereomerLegacyResult]:
+) -> List[DiastereomerResult]:
     """Run the ported ga-select GA once per diastereomer of the input structure.
 
     ``ga_kwargs`` are forwarded verbatim to ``generate_ga_select_legacy``.
@@ -119,7 +119,7 @@ def generate_all_diastereomers_legacy(
     all_centers = detect_SR(base_mol)
     centers = [(idx, label) for idx, label in all_centers if label in ("R", "S")]
     n_centers = len(centers)
-    print(f"[generate_all_diastereomers_legacy] stereocenters: {centers}")
+    print(f"[generate_all_diastereomers] stereocenters: {centers}")
 
     target_rs = None
     if keep_rs is not None:
@@ -140,12 +140,12 @@ def generate_all_diastereomers_legacy(
                 f"--keep-rs {keep_rs!r} was requested but the molecule has no "
                 "detectable R/S stereocenter."
             )
-        print("[generate_all_diastereomers_legacy] no stereocenters detected -> "
+        print("[generate_all_diastereomers] no stereocenters detected -> "
               "single GA run (unchanged behavior).")
         ranked = generate_ga_select_legacy(initial_molecule, **run_kwargs)
         for molecule in ranked:
             molecule.properties["diastereomer"] = ""
-        return [DiastereomerLegacyResult(rs_assignment=(), atom_indices=(), conformers=ranked)]
+        return [DiastereomerResult(rs_assignment=(), atom_indices=(), conformers=ranked)]
 
     if n_centers > max_centers:
         raise ValueError(
@@ -155,7 +155,7 @@ def generate_all_diastereomers_legacy(
         )
     if n_centers >= 6:
         print(
-            f"[generate_all_diastereomers_legacy] WARNING: {n_centers} stereocenters "
+            f"[generate_all_diastereomers] WARNING: {n_centers} stereocenters "
             f"-> up to {2 ** n_centers} separate GA runs; consider a smaller "
             "molecule or raising max_centers."
         )
@@ -174,7 +174,7 @@ def generate_all_diastereomers_legacy(
             )
         if canonical in seen_smiles:
             print(
-                f"[generate_all_diastereomers_legacy] dropping {_rs_string(perm)}: "
+                f"[generate_all_diastereomers] dropping {_rs_string(perm)}: "
                 "identical stereoisomer (e.g. meso) already present."
             )
             continue
@@ -185,7 +185,7 @@ def generate_all_diastereomers_legacy(
     kept_set = set(filter_enantiomer_duplicates(configs))
     final_variants = [(perm, v) for perm, v in variants if perm in kept_set]
     print(
-        f"[generate_all_diastereomers_legacy] after enantiomer filtering: "
+        f"[generate_all_diastereomers] after enantiomer filtering: "
         f"{len(final_variants)} diastereomer run(s): "
         f"{[_rs_string(p) for p, _ in final_variants]}"
     )
@@ -194,25 +194,25 @@ def generate_all_diastereomers_legacy(
         selected = [(perm, v) for perm, v in final_variants if perm == target_rs]
         if not selected:
             print(
-                f"[generate_all_diastereomers_legacy] WARNING: --keep-rs "
+                f"[generate_all_diastereomers] WARNING: --keep-rs "
                 f"{_rs_string(target_rs)} matches no diastereomer of this molecule "
                 "-> no conformers written."
             )
         final_variants = selected
 
     # 7) Run the unchanged GA once per diastereomer (in-process).
-    results: List[DiastereomerLegacyResult] = []
+    results: List[DiastereomerResult] = []
     for i, (perm, variant) in enumerate(final_variants):
         label = _rs_string(perm)
         workdir = Path(out_root) / f"diastereomer_{i:02d}_{label}"
-        print(f"[generate_all_diastereomers_legacy] running ga-select for {label}")
+        print(f"[generate_all_diastereomers] running ga-select for {label}")
         ranked = generate_ga_select_legacy(
             rdkit_to_molecule(variant), **run_kwargs
         )
         for molecule in ranked:
             molecule.properties["diastereomer"] = label
         results.append(
-            DiastereomerLegacyResult(
+            DiastereomerResult(
                 rs_assignment=tuple(perm),
                 atom_indices=tuple(idx for idx, _ in centers),
                 conformers=ranked,
@@ -221,13 +221,13 @@ def generate_all_diastereomers_legacy(
         workdir.mkdir(parents=True, exist_ok=True)
 
     print(
-        f"[generate_all_diastereomers_legacy] finished: {len(results)} diastereomer "
+        f"[generate_all_diastereomers] finished: {len(results)} diastereomer "
         f"run(s)"
     )
     return results
 
-def write_diastereomer_sdf_legacy(
-    results: Sequence[DiastereomerLegacyResult],
+def write_diastereomer_sdf(
+    results: Sequence[DiastereomerResult],
     out_path: Path,
     top_n: Optional[int] = 20,
 ) -> None:
