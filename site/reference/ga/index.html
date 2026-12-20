@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>GA and evaluators - Molecular QM Search</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">Molecular QM Search</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Quick starts</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../quick-start/python/" class="dropdown-item">Python</a>
+</li>
+                                    
+<li>
+    <a href="../../quick-start/simstack/" class="dropdown-item">SimStack</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../learn/" class="nav-link">Learn</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../guides/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../guides/legacy-migration/" class="dropdown-item">Migrate the legacy GA node</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Reference</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">GA and evaluators</a>
+</li>
+                                    
+<li>
+    <a href="../chemistry/" class="dropdown-item">Chemistry utilities</a>
+</li>
+                                    
+<li>
+    <a href="../nodes/" class="dropdown-item">Workflow nodes</a>
+</li>
+                                    
+<li>
+    <a href="../models/" class="dropdown-item">Models</a>
+</li>
+                                    
+<li>
+    <a href="../configuration/" class="dropdown-item">Configuration</a>
+</li>
+                                    
+<li>
+    <a href="../exports/" class="dropdown-item">Export map</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../glossary/" class="nav-link">Glossary</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Home</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../chemistry/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#ga-evaluator-and-voronoi-exports" class="nav-link">GA, evaluator, and Voronoi exports</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#standardga" class="nav-link">StandardGA</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#minimizingga" class="nav-link">MinimizingGA</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#selectga" class="nav-link">SelectGA</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#diversityga" class="nav-link">DiversityGA</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#generate_ga_conformers" class="nav-link">generate_ga_conformers</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#generate_ga_min_conformers" class="nav-link">generate_ga_min_conformers</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#generate_ga_select_conformers" class="nav-link">generate_ga_select_conformers</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#legacyselectga" class="nav-link">LegacySelectGA</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#legacydiversityga" class="nav-link">LegacyDiversityGA</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#calculate_lj_energy" class="nav-link">calculate_lj_energy</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#generate_ga_select_legacy" class="nav-link">generate_ga_select_legacy</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#prune_conformers_legacy" class="nav-link">prune_conformers_legacy</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#generationsnapshotga" class="nav-link">GenerationSnapshotGA</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#gaoptimizationmethod" class="nav-link">GAOptimizationMethod</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#gamode" class="nav-link">GAMode</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#doublebondtreatment" class="nav-link">DoubleBondTreatment</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#legacyscoremethod" class="nav-link">LegacyScoreMethod</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#legacyforcefield" class="nav-link">LegacyForceField</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#moleculeevaluator" class="nav-link">MoleculeEvaluator</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#rdkitevaluator" class="nav-link">RDKitEvaluator</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#callableevaluator" class="nav-link">CallableEvaluator</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#dftbevaluator" class="nav-link">DFTBEvaluator</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#xtbevaluator" class="nav-link">XTBEvaluator</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#generate_voronoi_conformers" class="nav-link">generate_voronoi_conformers</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="ga-evaluator-and-voronoi-exports">GA, evaluator, and Voronoi exports<a class="headerlink" href="#ga-evaluator-and-voronoi-exports" title="Permanent link">&para;</a></h1>
+<p>Each entry gives the callable signature or enum values, then links to the Learn
+concept that explains when to use it. Configuration defaults live in the
+<a href="../configuration/">configuration reference</a>.</p>
+<h2 id="standardga">StandardGA<a class="headerlink" href="#standardga" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_method.StandardGA -->
+
+<div class="highlight"><pre><span></span><code>StandardGA(initial_mol: Molecule, node_runner: NodeRunner, num_confs: int = 50, pop_size: int = 100, generations: int = 50, mutation_rate: float = 0.2, dihedral_interval: float = 30.0, prune_rms_thresh: float = 20.0, heavy_atom_rmsd_thresh: float = 0.1, seed: int = 1, max_iters: int = 500, parallel_children: int = 0, profile: bool = False, smart_opt: bool = False, restart: bool = False, db_treatment: str = '180+step', match_double_bonds: bool = True, rotatable_bond_min: float = -180.0, rotatable_bond_max: float = 180.0, evaluator: MoleculeEvaluator | None = None, coordinates: InternalCoordinatesList | None = None, optimization_method: GAOptimizationMethod = GAOptimizationMethod.RDKIT_MMFF, backend_options=None, artifact_loop: asyncio.AbstractEventLoop | None = None)
+</code></pre></div>
+<p>Minimizes the input during shared preparation, then scores the search population
+without relaxing each returned member. <code>run()</code> returns an energy-ranked
+<code>MoleculeList</code> with <code>energy_unit="kcal/mol"</code> and single-point score provenance.
+The result limit is <code>pop_size</code>. The logger-style <code>node_runner</code> pattern is used
+by the <a href="../../quick-start/python/">Python quick start</a>.</p>
+<p>Use this class for the non-relaxing search policy described in
+<a href="../../learn/#scoring-and-optimization">scoring and optimization</a>.</p>
+<h2 id="minimizingga">MinimizingGA<a class="headerlink" href="#minimizingga" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_method.MinimizingGA -->
+
+<div class="highlight"><pre><span></span><code>MinimizingGA(*args, **kwargs)
+</code></pre></div>
+<p>Forwards the <a href="#standardga">BaseGA constructor options</a> and optimizes each
+candidate through the selected evaluator. <code>run()</code> returns an energy-ranked
+<code>MoleculeList</code> capped at <code>num_confs</code>, with optimized geometries. Invalid
+population settings or failed/missing optimization results raise <code>ValueError</code>.</p>
+<p>See <a href="../../learn/#scoring-and-optimization">scoring and optimization</a>.</p>
+<h2 id="selectga">SelectGA<a class="headerlink" href="#selectga" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_method.SelectGA -->
+
+<div class="highlight"><pre><span></span><code>SelectGA(*args, n_prune: int = 10, **kwargs)
+</code></pre></div>
+<p>Uses score-based selection, a diverse population, and a relaxed archive. The
+archive is updated at its first opportunity, every <code>n_prune</code> generations, and
+at the final generation when the cadence would otherwise omit it. <code>run()</code>
+returns an optimized, energy-ranked <code>MoleculeList</code> capped at <code>num_confs</code>.
+<code>n_prune &lt; 1</code> raises <code>ValueError</code>.</p>
+<p>See the <a href="../../learn/#search-families">search-family concept</a> and the
+<a href="../configuration/#genetic-algorithm-settings">archive settings</a>.</p>
+<h2 id="diversityga">DiversityGA<a class="headerlink" href="#diversityga" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_method.DiversityGA -->
+
+<div class="highlight"><pre><span></span><code>DiversityGA = SelectGA
+</code></pre></div>
+<p>Compatibility alias for <a href="#selectga">SelectGA</a>. It has the same constructor,
+search policy, and result contract.</p>
+<p>See <a href="../../learn/#compatibility-and-migration">compatibility and migration</a>.</p>
+<h2 id="generate_ga_conformers">generate_ga_conformers<a class="headerlink" href="#generate_ga_conformers" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_method.generate_ga_conformers -->
+
+<div class="highlight"><pre><span></span><code>generate_ga_conformers(initial_mol: Molecule, **kwargs)
+</code></pre></div>
+<p>Dispatches <code>ga</code>, <code>ga-min</code>, <code>ga-select</code>, or the compatibility mode
+<code>ga-select-legacy</code> to its corresponding search engine and returns a
+<code>MoleculeList</code>. Unknown mode values raise <code>ValueError</code>.</p>
+<p>See the <a href="../../learn/#search-families">search-family concept</a>.</p>
+<h2 id="generate_ga_min_conformers">generate_ga_min_conformers<a class="headerlink" href="#generate_ga_min_conformers" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_method.generate_ga_min_conformers -->
+
+<div class="highlight"><pre><span></span><code>generate_ga_min_conformers(initial_mol: Molecule, **kwargs)
+</code></pre></div>
+<p>Convenience wrapper for <code>generate_ga_conformers(..., mode="ga-min")</code>.
+Returns the minimizing search result as a <code>MoleculeList</code>.</p>
+<p>See <a href="../../learn/#scoring-and-optimization">scoring and optimization</a>.</p>
+<h2 id="generate_ga_select_conformers">generate_ga_select_conformers<a class="headerlink" href="#generate_ga_select_conformers" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_method.generate_ga_select_conformers -->
+
+<div class="highlight"><pre><span></span><code>generate_ga_select_conformers(initial_mol: Molecule, **kwargs)
+</code></pre></div>
+<p>Convenience wrapper for <code>generate_ga_conformers(..., mode="ga-select")</code>.
+Returns the selected policy's optimized archive as a <code>MoleculeList</code>.</p>
+<p>See the <a href="../../learn/#search-families">search-family concept</a>.</p>
+<h2 id="legacyselectga">LegacySelectGA<a class="headerlink" href="#legacyselectga" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.legacy_ga.LegacySelectGA -->
+
+<div class="highlight"><pre><span></span><code>LegacySelectGA(initial_molecule: Molecule, node_runner=None, num_confs: int = 50, pop_size: int = 100, generations: int = 50, mutation_rate: float = 0.2, crossover_rate: float = 0.5, dihedral_interval: float = 30.0, seed: int = 42, forcefield: str = 'mmff', max_iters: int = 500, threads: int = 4, score_method: str = 'lj', n_prune: int = 10, prune_rms_thresh: float = 0.1, db_treatment: str = '180+step', evaluator=None, coordinates: InternalCoordinatesList | None = None, artifact_loop=None)
+</code></pre></div>
+<p>Ports the legacy ga-select policy onto the current <code>Molecule</code> type. <code>score_method="lj"</code>
+uses Lennard-Jones values for breeding only; the returned archive is relaxed
+with the chosen force field. Results are energy-ranked and include legacy
+properties such as <code>energy_method</code>, <code>rank</code>, <code>conf_id</code>, and <code>diastereomer</code>.
+Invalid score methods, double-bond policies, or <code>n_prune</code> values raise
+<code>ValueError</code>.</p>
+<p>See <a href="../../learn/#compatibility-and-migration">compatibility and migration</a>
+and the <a href="../configuration/#legacy-ga-settings">legacy settings</a>.</p>
+<h2 id="legacydiversityga">LegacyDiversityGA<a class="headerlink" href="#legacydiversityga" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.legacy_ga.LegacyDiversityGA -->
+
+<div class="highlight"><pre><span></span><code>LegacyDiversityGA = LegacySelectGA
+</code></pre></div>
+<p>Compatibility alias for <a href="#legacyselectga">LegacySelectGA</a>, with the same
+constructor and legacy archive behavior.</p>
+<p>See <a href="../../learn/#compatibility-and-migration">compatibility and migration</a>.</p>
+<h2 id="calculate_lj_energy">calculate_lj_energy<a class="headerlink" href="#calculate_lj_energy" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.legacy_ga.calculate_lj_energy -->
+
+<div class="highlight"><pre><span></span><code>calculate_lj_energy(coords: np.ndarray, sigma_sq: np.ndarray, epsilon: float = 0.1)
+</code></pre></div>
+<p>Computes the legacy Lennard-Jones clash score for a geometry and its squared
+van-der-Waals radii matrix. It is a scoring helper for the legacy engine, not a
+relaxation method.</p>
+<p>See <a href="../../learn/#scoring-and-optimization">scoring and optimization</a>.</p>
+<h2 id="generate_ga_select_legacy">generate_ga_select_legacy<a class="headerlink" href="#generate_ga_select_legacy" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.legacy_ga.generate_ga_select_legacy -->
+
+<div class="highlight"><pre><span></span><code>generate_ga_select_legacy(initial_molecule: Molecule, *, num_confs: int = 50, pop_size: int = 100, generations: int = 50, mutation_rate: float = 0.2, crossover_rate: float = 0.5, dihedral_interval: float = 30.0, seed: int = 42, forcefield: str = 'mmff', max_iters: int = 500, threads: int = 4, score_method: str = 'lj', n_prune: int = 10, prune_rms: float = 0.1, db_treatment: str = '180+step', validate_stereo: bool = False, keep_rs=None, evaluator=None, coordinates: InternalCoordinatesList | None = None, node_runner=None, artifact_loop=None) -&gt; List[Molecule]
+</code></pre></div>
+<p>Runs the legacy archive policy and returns a Python list sorted by energy.
+Each result receives legacy energy and rank properties. See
+<a href="../models/#galegacyconfig">GALegacyConfig</a> for the node configuration and
+<a href="../configuration/#legacy-ga-settings">legacy settings</a> for defaults.</p>
+<p>See <a href="../../learn/#compatibility-and-migration">compatibility and migration</a>.</p>
+<h2 id="prune_conformers_legacy">prune_conformers_legacy<a class="headerlink" href="#prune_conformers_legacy" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.legacy_ga.prune_conformers_legacy -->
+
+<div class="highlight"><pre><span></span><code>prune_conformers_legacy(ranked: List[Molecule], rms_thresh: float, coordinates: InternalCoordinatesList) -&gt; List[Molecule]
+</code></pre></div>
+<p>Greedily retains energy-ordered conformers separated by circular dihedral RMSD.
+Thresholds below <code>2.0</code> are treated as legacy Å-scale values and multiplied by
+<code>150</code> before comparison. Empty input or a nonpositive threshold returns the
+input sequence unchanged.</p>
+<p>See <a href="../../learn/#geometry-and-torsions">geometry and torsions</a>.</p>
+<h2 id="generationsnapshotga">GenerationSnapshotGA<a class="headerlink" href="#generationsnapshotga" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_generations.GenerationSnapshotGA -->
+
+<div class="highlight"><pre><span></span><code>GenerationSnapshotGA(*args, **kwargs)
+</code></pre></div>
+<p>Subclass of <a href="#standardga">StandardGA</a> that captures scored populations as
+<code>MoleculeList</code> snapshots. Each copied molecule receives <code>energy</code>,
+<code>energy_unit</code>, <code>origin</code>, <code>generation</code>, and <code>label</code> properties. The node-oriented
+helper uses population size <code>10</code> and two generations; rigid inputs produce one
+snapshot.</p>
+<p>See <a href="../../learn/#diagnostics-and-generation-inspection">diagnostics and generation inspection</a>.</p>
+<h2 id="gaoptimizationmethod">GAOptimizationMethod<a class="headerlink" href="#gaoptimizationmethod" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.models.ga_models.GAOptimizationMethod -->
+
+<div class="highlight"><pre><span></span><code>GAOptimizationMethod = {'RDKIT/mmff', 'RDKIT/mmff94s', 'RDKIT/uff', 'XTB', 'DFTB'}
+</code></pre></div>
+<p>Selects the force-field or quantum evaluator. The three RDKit values run in
+process; xTB and DFTB use SimStack child nodes.</p>
+<p>See <a href="../../learn/#backend-requirements">backend requirements</a>.</p>
+<h2 id="gamode">GAMode<a class="headerlink" href="#gamode" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.models.ga_models.GAMode -->
+
+<div class="highlight"><pre><span></span><code>GAMode = {'ga', 'ga-min', 'ga-select'}
+</code></pre></div>
+<p>Values accepted by the modern GA configuration. The legacy policy is exposed
+through the separate compatibility entry point, not this enum.</p>
+<p>See the <a href="../../learn/#search-families">search-family concept</a>.</p>
+<h2 id="doublebondtreatment">DoubleBondTreatment<a class="headerlink" href="#doublebondtreatment" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.models.ga_models.DoubleBondTreatment -->
+
+<div class="highlight"><pre><span></span><code>DoubleBondTreatment = {'ignore', '180+step', 'treat-as-single'}
+</code></pre></div>
+<p>Controls how discovered double bonds participate in torsion mutation.</p>
+<p>See <a href="../../learn/#geometry-and-torsions">geometry and torsions</a>.</p>
+<h2 id="legacyscoremethod">LegacyScoreMethod<a class="headerlink" href="#legacyscoremethod" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.models.ga_models.LegacyScoreMethod -->
+
+<div class="highlight"><pre><span></span><code>LegacyScoreMethod = {'lj', 'ff'}
+</code></pre></div>
+<p>Selects the breeding score for the legacy policy. It does not change the fact
+that the returned archive is force-field relaxed.</p>
+<p>See <a href="../../learn/#scoring-and-optimization">scoring and optimization</a>.</p>
+<h2 id="legacyforcefield">LegacyForceField<a class="headerlink" href="#legacyforcefield" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.models.ga_models.LegacyForceField -->
+
+<div class="highlight"><pre><span></span><code>LegacyForceField = {'mmff', 'uff'}
+</code></pre></div>
+<p>Selects the legacy force field for scoring or archive optimization.</p>
+<p>See <a href="../../learn/#backend-requirements">backend requirements</a>.</p>
+<h2 id="moleculeevaluator">MoleculeEvaluator<a class="headerlink" href="#moleculeevaluator" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.lib.ga_evaluation.MoleculeEvaluator -->
+
+<div class="highlight"><pre><span></span><code>score(molecules: list[Molecule]) -&gt; list[Molecule]
+optimize(molecules: list[Molecule], *, max_iters: int) -&gt; list[Molecule]
+</code></pre></div>
+<p>The batch contract preserves input order and atom order. <code>score</code> preserves
+coordinates; <code>optimize</code> returns evaluated Cartesian geometry. Every result
+must have a finite energy in <code>kcal/mol</code>.</p>
+<p>See <a href="../../learn/#scoring-and-optimization">scoring and optimization</a>.</p>
+<h2 id="rdkitevaluator">RDKitEvaluator<a class="headerlink" href="#rdkitevaluator" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.lib.ga_evaluation.RDKitEvaluator -->
+
+<div class="highlight"><pre><span></span><code>RDKitEvaluator(forcefield: str = 'mmff', threads: int = 0)
+</code></pre></div>
+<p>Scores or optimizes batches with RDKit MMFF94, MMFF94s, or UFF. When bound to
+input connectivity, later conformers are evaluated on that bond graph. Missing
+force-field parameters, atom-count changes, or atom-order changes raise
+<code>ValueError</code>.</p>
+<p>See <a href="../../learn/#backend-requirements">backend requirements</a>.</p>
+<h2 id="callableevaluator">CallableEvaluator<a class="headerlink" href="#callableevaluator" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.lib.ga_evaluation.CallableEvaluator -->
+
+<div class="highlight"><pre><span></span><code>CallableEvaluator(score_batch: Callable[[list[Molecule]], list[Molecule]], optimize_batch: Callable[..., list[Molecule]])
+</code></pre></div>
+<p>Adapts two batch callbacks to the <a href="#moleculeevaluator">MoleculeEvaluator</a>
+contract. The optimization callback receives <code>max_iters</code> as a keyword and
+must return finite <code>kcal/mol</code> energies.</p>
+<p>See <a href="../../learn/#scoring-and-optimization">scoring and optimization</a>.</p>
+<h2 id="dftbevaluator">DFTBEvaluator<a class="headerlink" href="#dftbevaluator" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.lib.ga_evaluation.DFTBEvaluator -->
+
+<div class="highlight"><pre><span></span><code>DFTBEvaluator(options=None, *, loop=None, node_kwargs=None)
+</code></pre></div>
+<p>Submits one DFTB list-calculator call per batch. It converts Hartree energies
+to <code>kcal/mol</code>, stores the source value as <code>energy_hartree</code>, and preserves input
+ordering. It requires an initialized SimStack context and a configured DFTB
+runtime.</p>
+<p>See <a href="../../learn/#energy-units-and-provenance">energy units and provenance</a>
+and <a href="../../learn/#backend-requirements">backend requirements</a>.</p>
+<h2 id="xtbevaluator">XTBEvaluator<a class="headerlink" href="#xtbevaluator" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.lib.ga_evaluation.XTBEvaluator -->
+
+<div class="highlight"><pre><span></span><code>XTBEvaluator(options=None, *, loop=None, node_kwargs=None)
+</code></pre></div>
+<p>Submits xTB scoring or optimization child nodes. It converts Hartree energies
+to <code>kcal/mol</code>, stores the source value as <code>energy_hartree</code>, and validates the
+returned batch against the input order. It requires an initialized SimStack
+context and a configured xTB runtime.</p>
+<p>See <a href="../../learn/#energy-units-and-provenance">energy units and provenance</a>
+and <a href="../../learn/#backend-requirements">backend requirements</a>.</p>
+<h2 id="generate_voronoi_conformers">generate_voronoi_conformers<a class="headerlink" href="#generate_voronoi_conformers" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.voronoi_method.generate_voronoi_conformers -->
+
+<div class="highlight"><pre><span></span><code>generate_voronoi_conformers(initial_mol: Molecule, **kwargs)
+</code></pre></div>
+<p>Runs the weighted dihedral-neighbor search and returns its energy-ranked
+<code>MoleculeList</code>. The node-level options are listed under
+<a href="../configuration/#voronoi-search-settings">Voronoi search settings</a>. Invalid
+weights or a generation with no neighbor edge raise <code>ValueError</code>.</p>
+<p>See the <a href="../../learn/#search-families">search-family concept</a>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

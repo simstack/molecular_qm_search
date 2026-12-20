@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Configuration - Molecular QM Search</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">Molecular QM Search</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Quick starts</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../quick-start/python/" class="dropdown-item">Python</a>
+</li>
+                                    
+<li>
+    <a href="../../quick-start/simstack/" class="dropdown-item">SimStack</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../learn/" class="nav-link">Learn</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../guides/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../guides/legacy-migration/" class="dropdown-item">Migrate the legacy GA node</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Reference</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../ga/" class="dropdown-item">GA and evaluators</a>
+</li>
+                                    
+<li>
+    <a href="../chemistry/" class="dropdown-item">Chemistry utilities</a>
+</li>
+                                    
+<li>
+    <a href="../nodes/" class="dropdown-item">Workflow nodes</a>
+</li>
+                                    
+<li>
+    <a href="../models/" class="dropdown-item">Models</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Configuration</a>
+</li>
+                                    
+<li>
+    <a href="../exports/" class="dropdown-item">Export map</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../glossary/" class="nav-link">Glossary</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Home</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../models/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../exports/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#configuration" class="nav-link">Configuration</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#python-and-checkout" class="nav-link">Python and checkout</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#simstack-project-configuration" class="nav-link">SimStack project configuration</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#genetic-algorithm-settings" class="nav-link">Genetic-algorithm settings</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#voronoi-search-settings" class="nav-link">Voronoi search settings</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#legacy-ga-settings" class="nav-link">Legacy GA settings</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#method-comparison-settings" class="nav-link">Method-comparison settings</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ga-relaxation-settings" class="nav-link">GA-relaxation settings</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#delta-force-settings" class="nav-link">Delta-force settings</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#harmonic-ensemble-settings" class="nav-link">Harmonic-ensemble settings</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h1>
+<p>This page owns defaults and validation rules for non-export settings. The
+corresponding model entries describe their role and link here for field detail.
+See <a href="../../learn/#workflow-configuration">workflow configuration in Learn</a>.</p>
+<h2 id="python-and-checkout">Python and checkout<a class="headerlink" href="#python-and-checkout" title="Permanent link">&para;</a></h2>
+<p><code>pyproject.toml</code> requires Python <code>&gt;=3.12,&lt;3.13</code>. The supported developer path is
+the repository checkout managed with <code>uv</code> and <code>uv.lock</code>; its molecular-QM
+dependencies come from Git sources. The project does not declare a standalone
+PyPI installation path.</p>
+<p><code>uv sync --locked</code> uses the pinned dependency revisions. The <code>docs</code> dependency
+group adds MkDocs and its Markdown extensions without changing package runtime
+dependencies. The development group is separate.</p>
+<h2 id="simstack-project-configuration">SimStack project configuration<a class="headerlink" href="#simstack-project-configuration" title="Permanent link">&para;</a></h2>
+<p>The RDKit Python quick start does not need a SimStack project. Running a
+workflow node, submitting xTB/DFTB children, or regenerating SimStack tables
+does. <code>SIMSTACK_PROJECT_ROOT</code> may point to a directory containing
+<code>simstack.toml</code>; the context also searches for a project root when one is not
+provided. The local project must have a reachable database and the configured
+runner/runtime for the selected calculator.</p>
+<p>The dependency maintenance script uses <code>SIMSTACK_PROJECT_ROOT</code> when generating
+tables. Its other actions and exact commands remain in the repository
+<a href="https://github.com/simstack/molecular_qm_search/blob/main/README.md#updating-dependencies">maintenance section of the README</a>.</p>
+<h2 id="genetic-algorithm-settings">Genetic-algorithm settings<a class="headerlink" href="#genetic-algorithm-settings" title="Permanent link">&para;</a></h2>
+<p>These defaults come from <a href="../models/#gaconfig">GAConfig</a> and
+<a href="../models/#gaconformerparameters">GAConformerParameters</a> in
+<code>optimization/models/ga_models.py</code>. <code>initial_molecule</code> is required on
+<a href="../models/#gaconfig">GAConfig</a>; <a href="../models/#gaconformerparameters">GAConformerParameters</a>
+omits it because the comparison workflow supplies its molecule. See
+<a href="../../learn/#search-families">search families in Learn</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>num_confs</code></td>
+<td><code>50</code></td>
+<td>Maximum returned conformers for the archive modes.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>1</code></td>
+<td>Search random seed.</td>
+</tr>
+<tr>
+<td><code>parallel_children</code></td>
+<td><code>0</code></td>
+<td>RDKit worker count; <code>0</code> leaves RDKit's default. Quantum backends use child nodes.</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td><code>ga</code></td>
+<td>Modern policy: <code>ga</code>, <code>ga-min</code>, or <code>ga-select</code>.</td>
+</tr>
+<tr>
+<td><code>pop_size</code></td>
+<td><code>100</code></td>
+<td>Population size.</td>
+</tr>
+<tr>
+<td><code>generations</code></td>
+<td><code>50</code></td>
+<td>Number of search generations.</td>
+</tr>
+<tr>
+<td><code>mutation_rate</code></td>
+<td><code>0.2</code></td>
+<td>Per-child mutation probability.</td>
+</tr>
+<tr>
+<td><code>dihedral_interval</code></td>
+<td><code>30.0</code></td>
+<td>Maximum mutation step in degrees.</td>
+</tr>
+<tr>
+<td><code>optimization_method</code></td>
+<td><code>RDKIT/mmff</code></td>
+<td><code>RDKIT/mmff</code>, <code>RDKIT/mmff94s</code>, <code>RDKIT/uff</code>, <code>XTB</code>, or <code>DFTB</code>.</td>
+</tr>
+<tr>
+<td><code>backend_options</code></td>
+<td><code>{}</code></td>
+<td>Options passed to the selected evaluator.</td>
+</tr>
+<tr>
+<td><code>max_iters</code></td>
+<td><code>500</code></td>
+<td>Maximum evaluator optimization iterations.</td>
+</tr>
+<tr>
+<td><code>smart_opt</code></td>
+<td><code>false</code></td>
+<td>Enable adaptive relaxation decisions where supported.</td>
+</tr>
+<tr>
+<td><code>n_prune</code></td>
+<td><code>10</code></td>
+<td>Archive optimization cadence for <code>ga-select</code>.</td>
+</tr>
+<tr>
+<td><code>prune_rms_thresh</code></td>
+<td><code>20.0</code></td>
+<td>Dihedral RMSD separation threshold in degrees.</td>
+</tr>
+<tr>
+<td><code>heavy_atom_rmsd_thresh</code></td>
+<td><code>0.1</code></td>
+<td>Heavy-atom aligned RMSD separation threshold in Å.</td>
+</tr>
+<tr>
+<td><code>db_treatment</code></td>
+<td><code>180+step</code></td>
+<td><code>ignore</code>, <code>180+step</code>, or <code>treat-as-single</code>.</td>
+</tr>
+<tr>
+<td><code>match_double_bonds</code></td>
+<td><code>true</code></td>
+<td>Include double bonds during torsion discovery.</td>
+</tr>
+<tr>
+<td><code>rotatable_bond_min</code></td>
+<td><code>-180.0</code></td>
+<td>Lower torsion bound in degrees.</td>
+</tr>
+<tr>
+<td><code>rotatable_bond_max</code></td>
+<td><code>180.0</code></td>
+<td>Upper torsion bound in degrees; must exceed the minimum.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="voronoi-search-settings">Voronoi search settings<a class="headerlink" href="#voronoi-search-settings" title="Permanent link">&para;</a></h2>
+<p>Defaults come from <a href="../models/#voronoiconfig">VoronoiConfig</a> in
+<code>optimization/models/voronoi_models.py</code>. Its shared GA fields use the same
+defaults as the GA table above except that it has no <code>mode</code>, <code>smart_opt</code>, or
+<code>n_prune</code> field. <code>initial_molecule</code> is required. See
+<a href="../../learn/#search-families">search families in Learn</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>weight_temperature</code></td>
+<td><code>1.0</code></td>
+<td>Positive energy scale for weighted Voronoi sites.</td>
+</tr>
+<tr>
+<td><code>n_witnesses</code></td>
+<td><code>4096</code></td>
+<td>Uniform samples used to detect neighbor edges.</td>
+</tr>
+<tr>
+<td><code>neighbor_gap</code></td>
+<td><code>0.05</code></td>
+<td>Relative tolerance used when a witness votes for an edge.</td>
+</tr>
+</tbody>
+</table>
+<p>The weighted site value is <code>exp(-(energy - min_energy) / weight_temperature)</code>.
+A lower energy increases its weight. An insufficient witness count can miss a
+thin Voronoi face.</p>
+<h2 id="legacy-ga-settings">Legacy GA settings<a class="headerlink" href="#legacy-ga-settings" title="Permanent link">&para;</a></h2>
+<p>Defaults come from <a href="../models/#galegacyconfig">GALegacyConfig</a> in
+<code>optimization/models/ga_models.py</code>. <code>initial_molecule</code> is required.
+See <a href="../../learn/#compatibility-and-migration">compatibility and migration in Learn</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>num_confs</code></td>
+<td><code>50</code></td>
+<td>Maximum archive size.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>42</code></td>
+<td>Random seed retained from the old node.</td>
+</tr>
+<tr>
+<td><code>pop_size</code></td>
+<td><code>100</code></td>
+<td>Population size.</td>
+</tr>
+<tr>
+<td><code>generations</code></td>
+<td><code>50</code></td>
+<td>Search generations.</td>
+</tr>
+<tr>
+<td><code>mutation_rate</code></td>
+<td><code>0.2</code></td>
+<td>Mutation probability when crossover is not drawn.</td>
+</tr>
+<tr>
+<td><code>crossover_rate</code></td>
+<td><code>0.5</code></td>
+<td>Crossover probability.</td>
+</tr>
+<tr>
+<td><code>dihedral_interval</code></td>
+<td><code>30.0</code></td>
+<td>Maximum mutation step in degrees.</td>
+</tr>
+<tr>
+<td><code>forcefield</code></td>
+<td><code>mmff</code></td>
+<td><code>mmff</code> or <code>uff</code>; used for scores and archive relaxation.</td>
+</tr>
+<tr>
+<td><code>max_iters</code></td>
+<td><code>500</code></td>
+<td>Archive relaxation iterations.</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>4</code></td>
+<td>Force-field workers; <code>0</code> uses RDKit's default.</td>
+</tr>
+<tr>
+<td><code>score_method</code></td>
+<td><code>lj</code></td>
+<td><code>lj</code> or <code>ff</code> for the breeding score.</td>
+</tr>
+<tr>
+<td><code>n_prune</code></td>
+<td><code>10</code></td>
+<td>Archive relaxation cadence.</td>
+</tr>
+<tr>
+<td><code>prune_rms</code></td>
+<td><code>0.1</code></td>
+<td>Legacy archive threshold; values below <code>2.0</code> are rescaled by <code>150</code> to degrees.</td>
+</tr>
+<tr>
+<td><code>db_treatment</code></td>
+<td><code>180+step</code></td>
+<td>Double-bond mutation policy.</td>
+</tr>
+<tr>
+<td><code>validate_stereo</code></td>
+<td><code>false</code></td>
+<td>Recheck returned structures against their own R/S labels.</td>
+</tr>
+<tr>
+<td><code>keep_rs</code></td>
+<td><code>""</code></td>
+<td>Optional ordered R/S assignment filter.</td>
+</tr>
+<tr>
+<td><code>generate_all_diastereomers</code></td>
+<td><code>false</code></td>
+<td>Run one search per unique diastereomer.</td>
+</tr>
+<tr>
+<td><code>dia_out_root</code></td>
+<td><code>ga_diastereomers</code></td>
+<td>Output root for diastereomer files.</td>
+</tr>
+<tr>
+<td><code>out</code></td>
+<td><code>ga_conformers.sdf</code></td>
+<td>Optional SDF output path.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="method-comparison-settings">Method-comparison settings<a class="headerlink" href="#method-comparison-settings" title="Permanent link">&para;</a></h2>
+<p>Defaults come from <a href="../models/#compareconformers">CompareConformers</a> and
+<a href="../models/#xtblistcalculatorparameters">XTBListCalculatorParameters</a> in
+<code>optimization/compare_optimization_methods.py</code>.
+See <a href="../../learn/#comparing-search-methods">comparing search methods in Learn</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>use_ga</code></td>
+<td><code>true</code></td>
+<td>Include the genetic-algorithm generator.</td>
+</tr>
+<tr>
+<td><code>ga_config</code></td>
+<td><code>null</code></td>
+<td>GA options without an input molecule; required when <code>use_ga</code> is true.</td>
+</tr>
+<tr>
+<td><code>use_babel</code></td>
+<td><code>true</code></td>
+<td>Include the OpenBabel generator.</td>
+</tr>
+<tr>
+<td><code>use_rdkit</code></td>
+<td><code>false</code></td>
+<td>Include the RDKit generator.</td>
+</tr>
+<tr>
+<td><code>use_crest</code></td>
+<td><code>false</code></td>
+<td>Include CREST and its input model instead of <code>molecule</code>.</td>
+</tr>
+<tr>
+<td><code>comparison_count</code></td>
+<td><code>3</code></td>
+<td>Number of lowest-energy RMSD-distinct references. Must be at least <code>1</code>.</td>
+</tr>
+<tr>
+<td><code>rmsd_threshold</code></td>
+<td><code>0.5</code></td>
+<td>Structural match threshold in Å.</td>
+</tr>
+<tr>
+<td><code>relaxation_method</code></td>
+<td><code>dftb</code></td>
+<td><code>off</code>, <code>xtb</code>, or <code>dftb</code>; selected calculators must optimize.</td>
+</tr>
+<tr>
+<td><code>XTBListCalculatorParameters.compute_gradients</code></td>
+<td><code>false</code></td>
+<td>Request xTB gradients.</td>
+</tr>
+<tr>
+<td><code>XTBListCalculatorParameters.optimize</code></td>
+<td><code>true</code></td>
+<td>Required to relax conformers.</td>
+</tr>
+<tr>
+<td><code>XTBListCalculatorParameters.additional_keywords</code></td>
+<td><code>null</code></td>
+<td>Extra CREST/xTB command-line arguments.</td>
+</tr>
+</tbody>
+</table>
+<p>Validation also requires a molecule when CREST is off, GA settings when GA is
+on, and the matching calculator parameters for xTB or DFTB. With relaxation
+off, every input energy needs an explicit supported unit and a common unit.</p>
+<h2 id="ga-relaxation-settings">GA-relaxation settings<a class="headerlink" href="#ga-relaxation-settings" title="Permanent link">&para;</a></h2>
+<p>Defaults come from <a href="../models/#garelaxinput">GARelaxInput</a> and
+<a href="../models/#xtboptimizerparameters">XTBOptimizerParameters</a> in
+<code>optimization/ga_relax.py</code>.
+See <a href="../../learn/#relaxing-a-ga-population">relaxing a GA population in Learn</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>optimizer</code></td>
+<td><code>dftb</code></td>
+<td><code>xtb</code> or <code>dftb</code>.</td>
+</tr>
+<tr>
+<td><code>ga_config</code></td>
+<td><code>null</code></td>
+<td>Required modern GA configuration.</td>
+</tr>
+<tr>
+<td><code>xtb_parameters</code></td>
+<td><code>null</code></td>
+<td>Required only when xTB is selected.</td>
+</tr>
+<tr>
+<td><code>dftb_parameters</code></td>
+<td><code>null</code></td>
+<td>Required only when DFTB is selected; <code>optimization</code> must be true.</td>
+</tr>
+<tr>
+<td><code>XTBOptimizerParameters.compute_gradients</code></td>
+<td><code>false</code></td>
+<td>Request xTB gradients.</td>
+</tr>
+<tr>
+<td><code>XTBOptimizerParameters.additional_keywords</code></td>
+<td><code>null</code></td>
+<td>Extra xTB command-line arguments.</td>
+</tr>
+</tbody>
+</table>
+<p>The selected optimizer's settings are conditional. The xTB level-of-theory
+default comes from the dependency's <code>CrestLevelOfTheory</code> model. The node builds
+its DFTB default with optimization enabled and <code>max_optimization_steps=1000</code>.</p>
+<h2 id="delta-force-settings">Delta-force settings<a class="headerlink" href="#delta-force-settings" title="Permanent link">&para;</a></h2>
+<p>Defaults come from <code>extra/delta_force_learning.py</code>. See
+<a href="../../learn/#delta-force-learning">delta-force learning in Learn</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Model field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DeltaForceDatasetInput.cheap_qm_input</code></td>
+<td>required</td>
+<td>Gradient-enabled single-point QM template.</td>
+</tr>
+<tr>
+<td><code>DeltaForceDatasetInput.expensive_qm_input</code></td>
+<td>required</td>
+<td>A different gradient-enabled single-point QM template.</td>
+</tr>
+<tr>
+<td><code>DeltaForceDatasetInput.held_out_smiles</code></td>
+<td>required</td>
+<td>Molecule held out for testing.</td>
+</tr>
+<tr>
+<td><code>DeltaForceDatasetInput.holdout_fraction</code></td>
+<td><code>0.2</code></td>
+<td>Fraction of remaining pairs assigned to validation.</td>
+</tr>
+<tr>
+<td><code>DeltaForceDatasetInput.random_seed</code></td>
+<td><code>0</code></td>
+<td>Split shuffle seed.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.train_xyz</code></td>
+<td>required</td>
+<td>Training extxyz file.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.valid_xyz</code></td>
+<td>required</td>
+<td>Validation extxyz file.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.r_max</code></td>
+<td><code>5.0</code></td>
+<td>MACE cutoff radius.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.energy_weight</code></td>
+<td><code>1.0</code></td>
+<td>Energy loss weight.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.forces_weight</code></td>
+<td><code>100.0</code></td>
+<td>Force loss weight.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.max_num_epochs</code></td>
+<td><code>100</code></td>
+<td>Training epoch limit.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.batch_size</code></td>
+<td><code>4</code></td>
+<td>Training batch size.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.hidden_irreps</code></td>
+<td><code>128x0e + 128x1o</code></td>
+<td>Hidden representation.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.seed</code></td>
+<td><code>42</code></td>
+<td>Training seed.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.use_e0s</code></td>
+<td><code>false</code></td>
+<td>Pass isolated-atom reference energies.</td>
+</tr>
+<tr>
+<td><code>MaceTrainInput.e0s</code></td>
+<td><code>null</code></td>
+<td>Required when <code>use_e0s</code> is true; omitted otherwise.</td>
+</tr>
+<tr>
+<td><code>MaceEvalInput.model</code></td>
+<td>required</td>
+<td>Trained checkpoint.</td>
+</tr>
+<tr>
+<td><code>MaceEvalInput.test_xyz</code></td>
+<td>required</td>
+<td>Test extxyz file.</td>
+</tr>
+</tbody>
+</table>
+<p>The labeling templates must have <code>gradients=true</code> and <code>optimization=false</code>.
+The dataset node also requires nonempty train and validation splits.</p>
+<h2 id="harmonic-ensemble-settings">Harmonic-ensemble settings<a class="headerlink" href="#harmonic-ensemble-settings" title="Permanent link">&para;</a></h2>
+<p><code>HarmonicEnsembleInput</code> in <code>extra/harmonic_ensemble.py</code> requires all five
+fields: <code>smiles</code>, <code>qm_input</code>, <code>n_conformers</code>, <code>temperature_K</code>, and
+<code>random_seed</code>. The node requires <code>n_conformers &gt;= 1</code> and <code>temperature_K &gt; 0</code>.
+The input QM model is copied and forced to request optimization and
+frequencies. See <a href="../../learn/#harmonic-ensembles">harmonic ensembles in Learn</a>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

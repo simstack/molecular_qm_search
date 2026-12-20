@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Learn - Molecular QM Search</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">Molecular QM Search</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Quick starts</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../quick-start/python/" class="dropdown-item">Python</a>
+</li>
+                                    
+<li>
+    <a href="../quick-start/simstack/" class="dropdown-item">SimStack</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Learn</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../guides/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../guides/legacy-migration/" class="dropdown-item">Migrate the legacy GA node</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Reference</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../reference/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../reference/ga/" class="dropdown-item">GA and evaluators</a>
+</li>
+                                    
+<li>
+    <a href="../reference/chemistry/" class="dropdown-item">Chemistry utilities</a>
+</li>
+                                    
+<li>
+    <a href="../reference/nodes/" class="dropdown-item">Workflow nodes</a>
+</li>
+                                    
+<li>
+    <a href="../reference/models/" class="dropdown-item">Models</a>
+</li>
+                                    
+<li>
+    <a href="../reference/configuration/" class="dropdown-item">Configuration</a>
+</li>
+                                    
+<li>
+    <a href="../reference/exports/" class="dropdown-item">Export map</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../glossary/" class="nav-link">Glossary</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Home</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../quick-start/simstack/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../guides/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#learn" class="nav-link">Learn</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#molecular-input-and-conformer-output" class="nav-link">Molecular input and conformer output</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#geometry-and-torsions" class="nav-link">Geometry and torsions</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#search-families" class="nav-link">Search families</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#scoring-and-optimization" class="nav-link">Scoring and optimization</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#energy-units-and-provenance" class="nav-link">Energy units and provenance</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#backend-requirements" class="nav-link">Backend requirements</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#workflow-configuration" class="nav-link">Workflow configuration</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#diagnostics-and-generation-inspection" class="nav-link">Diagnostics and generation inspection</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#compatibility-and-migration" class="nav-link">Compatibility and migration</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#stereochemistry-and-diastereomers" class="nav-link">Stereochemistry and diastereomers</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#comparing-search-methods" class="nav-link">Comparing search methods</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#relaxing-a-ga-population" class="nav-link">Relaxing a GA population</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#harmonic-ensembles" class="nav-link">Harmonic ensembles</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#delta-force-learning" class="nav-link">Delta-force learning</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="learn">Learn<a class="headerlink" href="#learn" title="Permanent link">&para;</a></h1>
+<p>One starting geometry is not always enough to describe the conformations a
+molecule can adopt. This package generates and compares candidate geometries
+for a supplied molecular structure. Start with the <a href="../quick-start/python/">Python quick start</a>
+or the <a href="../quick-start/simstack/">SimStack quick start</a> when you want to run
+one search now.</p>
+<h2 id="molecular-input-and-conformer-output">Molecular input and conformer output<a class="headerlink" href="#molecular-input-and-conformer-output" title="Permanent link">&para;</a></h2>
+<p>The first problem is getting a molecule into a search and understanding what
+comes back. A <code>Molecule</code> carries atoms and their three-dimensional coordinates.
+The search returns a <code>MoleculeList</code>: one molecule per retained geometry, with
+energy and provenance properties where the selected search supplies them.</p>
+<p>Both quick starts build a small butane geometry and return a readable list.
+Next, learn how the search represents changes to that geometry.</p>
+<h2 id="geometry-and-torsions">Geometry and torsions<a class="headerlink" href="#geometry-and-torsions" title="Permanent link">&para;</a></h2>
+<p>Rotating a bond changes a molecule without changing its atom sequence. A
+dihedral describes the angle around a bond using four atom indices. The search
+discovers rotatable dihedrals from the input connectivity and applies changes
+in degrees; a rigid molecule can still return a single result.</p>
+<p>The <a href="../reference/configuration/#genetic-algorithm-settings">configuration reference</a>
+defines double-bond handling and the lower and upper torsion bounds. The
+<a href="../reference/nodes/#scan_dihedral_steps">torsion scan node</a> makes stepped
+geometries for inspection; the <a href="../reference/nodes/#optimize_mutated_dihedrals">mutation node</a>
+also relaxes its generated geometries with DFTB.</p>
+<p>This geometry model unlocks several search policies.</p>
+<h2 id="search-families">Search families<a class="headerlink" href="#search-families" title="Permanent link">&para;</a></h2>
+<p>The problem is to explore different torsion arrangements without changing the
+molecular input. The modern genetic-algorithm classes are <a href="../reference/ga/#standardga">StandardGA</a>,
+<a href="../reference/ga/#minimizingga">MinimizingGA</a>, and <a href="../reference/ga/#selectga">SelectGA</a>.
+<a href="../reference/ga/#diversityga">DiversityGA</a> remains an alias for the selected
+archive policy. The <a href="../reference/ga/#legacyselectga">legacy classes</a> preserve
+the older ga-select policy when that behavior is required.</p>
+<p>The <a href="../reference/nodes/#run_voronoi_conformer_gen">Voronoi node</a> chooses
+crossover partners from weighted neighboring regions on the periodic torsion
+space. Its settings live in <a href="../reference/models/#voronoiconfig">VoronoiConfig</a>
+and the <a href="../reference/configuration/#voronoi-search-settings">Voronoi configuration section</a>.</p>
+<p>These families differ in how they evaluate and carry geometries. Learn that
+distinction before choosing a backend.</p>
+<h2 id="scoring-and-optimization">Scoring and optimization<a class="headerlink" href="#scoring-and-optimization" title="Permanent link">&para;</a></h2>
+<p>An energy score answers how a geometry ranks under an evaluator. An
+optimization changes the coordinates to find a lower-energy geometry. A score
+does not imply that the returned geometry was optimized.</p>
+<p>The standard GA minimizes its input during shared preparation, then scores the
+search population without relaxing each returned member. The minimizing policy
+optimizes candidates during the search. The selected policy scores candidates
+while maintaining a separately relaxed archive. The legacy selected policy
+can use Lennard-Jones values to breed, but its returned archive is relaxed with
+the selected force field. The <a href="../reference/ga/#standardga">GA entries</a>
+describe each result contract.</p>
+<p>The <a href="../reference/ga/#moleculeevaluator">MoleculeEvaluator contract</a>
+separates batch scoring from batch optimization. That distinction explains the
+energy fields stored on each result.</p>
+<h2 id="energy-units-and-provenance">Energy units and provenance<a class="headerlink" href="#energy-units-and-provenance" title="Permanent link">&para;</a></h2>
+<p>Comparing results fails when numbers have no declared unit or source. GA
+results store finite <code>energy</code> values in <code>kcal/mol</code>, an <code>energy_unit</code>, and an
+<code>energy_provenance</code> value. A single-point score records <code>single_point_score</code>;
+an optimized structure records <code>optimized_geometry</code>.</p>
+<p>Quantum backends return Hartree values. The <a href="../reference/ga/#dftbevaluator">DFTB evaluator</a>
+and <a href="../reference/ga/#xtbevaluator">xTB evaluator</a> convert the ranking energy
+to <code>kcal/mol</code> and retain the original value as <code>energy_hartree</code>. The <a href="../reference/nodes/#compare_optimization_methods">comparison node</a>
+also requires compatible energy units when it ranks pre-existing results.</p>
+<h2 id="backend-requirements">Backend requirements<a class="headerlink" href="#backend-requirements" title="Permanent link">&para;</a></h2>
+<p>The next decision is whether the calculation runs in process or submits a
+calculator node. RDKit force fields run in process and power the Python quick
+start. The <a href="../reference/ga/#rdkitevaluator">RDKit evaluator</a> supports MMFF94,
+MMFF94s, and UFF.</p>
+<p>xTB and DFTB use SimStack child nodes and need a configured project plus the
+external calculator runtime. They are not required for either RDKit quick
+start. See the <a href="../reference/ga/#xtbevaluator">xTB</a> and
+<a href="../reference/ga/#dftbevaluator">DFTB</a> evaluator entries before selecting one.</p>
+<p>This backend boundary determines how a workflow must be configured.</p>
+<h2 id="workflow-configuration">Workflow configuration<a class="headerlink" href="#workflow-configuration" title="Permanent link">&para;</a></h2>
+<p>A workflow node needs an input molecule, a mode, and backend settings. The
+<a href="../quick-start/simstack/">SimStack quick start</a> calls the decorated
+<a href="../reference/nodes/#run_ga_conformer_gen">run_ga_conformer_gen</a> node with
+<a href="../reference/models/#gaconfig">GAConfig</a>. The <a href="../reference/configuration/#genetic-algorithm-settings">GA settings</a>
+and <a href="../reference/configuration/#voronoi-search-settings">Voronoi settings</a>
+document defaults against their schemas.</p>
+<p>Quantum calculators need a configured SimStack project and the matching
+runtime. The <a href="../reference/configuration/#simstack-project-configuration">configuration reference</a>
+explains <code>SIMSTACK_PROJECT_ROOT</code>; the RDKit path does not need it.</p>
+<h2 id="diagnostics-and-generation-inspection">Diagnostics and generation inspection<a class="headerlink" href="#diagnostics-and-generation-inspection" title="Permanent link">&para;</a></h2>
+<p>When a search looks surprising, its diagnostics show whether energies,
+selection, torsion coverage, and diversity changed as expected. The modern GA
+node publishes energy and acceptance charts, dihedral histograms, operator
+statistics, and ranked energy rows. The <a href="../reference/nodes/#inspect_ga_generations">generation inspection node</a>
+captures the first scored populations; its direct class is
+<a href="../reference/ga/#generationsnapshotga">GenerationSnapshotGA</a>.</p>
+<p>Use the <a href="../reference/nodes/#run_ga_conformer_gen">node reference</a> for the
+result fields and <a href="#geometry-and-torsions">Learn’s geometry concept</a> for the
+meaning of torsion diagnostics.</p>
+<h2 id="compatibility-and-migration">Compatibility and migration<a class="headerlink" href="#compatibility-and-migration" title="Permanent link">&para;</a></h2>
+<p>Changing a search policy can change both the selected structures and their
+energy provenance. Keep the compatibility names when a saved workflow depends
+on the older behavior, and migrate only when the algorithm change is intended.
+The <a href="../guides/legacy-migration/">migration Guide</a> compares the modern and
+legacy paths. The <a href="../reference/ga/#diversityga">compatibility exports</a>
+remain available to existing Python callers.</p>
+<h2 id="stereochemistry-and-diastereomers">Stereochemistry and diastereomers<a class="headerlink" href="#stereochemistry-and-diastereomers" title="Permanent link">&para;</a></h2>
+<p>Some workflows must preserve a stereochemical assignment while changing
+conformations. The <a href="../reference/chemistry/#detect_sr">stereochemistry helpers</a>
+read R/S labels from three-dimensional structures, and
+<a href="../reference/chemistry/#generate_all_diastereomers">generate_all_diastereomers</a>
+builds separate variants for the legacy search. The legacy node can validate
+its own returned conformers; its accepted options are in the
+<a href="../reference/configuration/#legacy-ga-settings">legacy configuration</a>.</p>
+<h2 id="comparing-search-methods">Comparing search methods<a class="headerlink" href="#comparing-search-methods" title="Permanent link">&para;</a></h2>
+<p>The question can also be which generator finds a low-energy geometry most
+reliably. <a href="../reference/nodes/#compare_optimization_methods">compare_optimization_methods</a>
+combines selected generators, optionally relaxes their conformers, and reports
+energy ranking and structural coverage. Its generator and relaxation choices
+are defined in <a href="../reference/configuration/#method-comparison-settings">comparison settings</a>.</p>
+<h2 id="relaxing-a-ga-population">Relaxing a GA population<a class="headerlink" href="#relaxing-a-ga-population" title="Permanent link">&para;</a></h2>
+<p>An RDKit search can be followed by a higher-level calculator when the task
+requires it. <a href="../reference/nodes/#ga_relax">ga_relax</a> submits the GA result to
+xTB or DFTB and returns the relaxed <code>MoleculeList</code>; its conditional settings
+are documented under <a href="../reference/configuration/#ga-relaxation-settings">GA relaxation</a>.</p>
+<h2 id="harmonic-ensembles">Harmonic ensembles<a class="headerlink" href="#harmonic-ensembles" title="Permanent link">&para;</a></h2>
+<p>When the goal is a thermal sample near an optimized structure, a conformer
+search is not the same task as sampling vibrational modes.
+<a href="../reference/nodes/#harmonic_ensemble">harmonic_ensemble</a> optimizes a SMILES
+input, requests a Psi4 frequency calculation, and samples a harmonic Wigner
+distribution. It therefore needs a configured Psi4 runtime and the required
+frequency result files.</p>
+<h2 id="delta-force-learning">Delta-force learning<a class="headerlink" href="#delta-force-learning" title="Permanent link">&para;</a></h2>
+<p>When a force-field or low-cost quantum result needs correction from a more
+expensive calculation, the extra delta-force workflow pairs snapshots at two
+QM levels, builds molecule-held-out train/validation/test files, trains MACE,
+and reports energy and force errors. The registered steps are
+<a href="../reference/nodes/#delta_force_label">delta_force_label</a>,
+<a href="../reference/nodes/#delta_force_dataset">delta_force_dataset</a>,
+<a href="../reference/nodes/#delta_force_train">delta_force_train</a>, and
+<a href="../reference/nodes/#delta_force_eval">delta_force_eval</a>. Their input models
+and defaults are described in <a href="../reference/configuration/#delta-force-settings">delta-force settings</a>.
+This workflow requires Psi4 for labeling and the MACE command-line runtime for
+training and evaluation; it is separate from the RDKit conformer quick starts.</p>
+<details class="info">
+<summary>Optional: double-bond and restart details</summary>
+<p>The double-bond policies are <code>ignore</code>, <code>180+step</code>, and <code>treat-as-single</code>.
+The upper torsion bound must be greater than the lower bound. Restarted searches restore their saved
+prepared geometry instead of minimizing it again. The exact fields and
+defaults are in <a href="../reference/configuration/#genetic-algorithm-settings">GA settings</a>.</p>
+</details></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

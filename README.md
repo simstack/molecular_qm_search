@@ -1,113 +1,50 @@
 # Molecular QM search
 
-SimStack nodes for conformer searches, minima, and transition states. The GA
-operates on `Molecule`, `MoleculeList`, and `InternalCoordinatesList` from
-`molecular_qm_models`.
+Python 3.12 package and SimStack plugin for molecular conformer searches and
+related geometry workflows. The supported developer installation is the
+repository checkout synchronized with the locked `uv.lock`; molecular-QM
+dependencies come from Git sources. There is no standalone PyPI installation
+path.
+
+Start with the [developer documentation](docs/index.md), then choose the
+[Python quick start](docs/quick-start/python.md) or
+[SimStack quick start](docs/quick-start/simstack.md). The RDKit paths do not
+need xTB or DFTB. Quantum calculator nodes require a configured SimStack project
+and the selected external calculator runtime.
 
 ## Shared GA lifecycle
 
-All four search modes use `BaseGA` for input validation, torsion discovery,
-evaluator connectivity, initial geometry preparation, pending-result handling,
-checkpoints, reporting, and output validation. A new search copies the input,
-establishes its bond connectivity and torsions, minimizes the input through the
-selected evaluator, then recomputes torsion values from the prepared geometry.
-Restarts restore the saved minimized geometry and do not minimize it again.
-
-The prepared geometry is the common starting point, but population initialization
-remains policy-specific: `StandardGA`, `MinimizingGA`, and `SelectGA` start from
-the single prepared seed; `LegacySelectGA` keeps its legacy randomized generation
-zero around that seed. A rigid molecule still follows shared preparation and
-returns a single conformer without requiring any rotatable torsions.
-
-Each returned path provides a `MoleculeList` with finite `energy` values in
-`kcal/mol`, an `energy_unit`, and `energy_provenance` (`single_point_score` or
-`optimized_geometry`). The standard mode returns up to `pop_size`; the other
-modes return up to `num_confs`. Geometries, counts, and energies need not match
-between modes because their scoring, selection, and archive policies differ.
+The shared preparation, restart, geometry, and output contracts are described
+in [Learn](docs/learn/index.md#scoring-and-optimization). The hand-written
+[GA Reference](docs/reference/ga.md) lists each class and compatibility entry.
 
 ## Search modes
 
-| Mode / class | Search and scoring behavior | Returned conformers |
-| --- | --- | --- |
-| `ga` / `StandardGA` | Scores the evolving population without relaxing its members after the shared input preparation. | Last scored population, energy-ranked, up to `pop_size`; output geometry remains unrelaxed by the search. |
-| `ga-min` / `MinimizingGA` | Optimizes new candidates during the search and carries their relaxed geometries forward. | Ranked, pruned optimized conformers, up to `num_confs`. |
-| `ga-select` / `SelectGA` | Score-based selection with a diverse population and periodic force-field archive relaxation. | Optimized, energy-ranked archive, up to `num_confs`. `n_prune` controls cadence; the archive is also populated at the first opportunity and updated for an off-cadence final generation. |
-| Legacy ga-select / `LegacySelectGA` | Retains the legacy energy window, operator odds, MaxMin selection, and archive pruning, but uses the shared preparation and generation lifecycle. | Force-field-relaxed, energy-ranked archive, up to `num_confs`. `score_method="lj"` uses Lennard-Jones values for breeding only; returned archive energies always come from force-field relaxation. |
-
-The modern SimStack `GAConfig` exposes `ga`, `ga-min`, and `ga-select` through
-`GAMode`. The legacy node is `run_ga_conformer_gen_legacy` with `GALegacyConfig`;
-its stereo enumeration and SDF writing remain optional node adapters. Direct
-callers can also use `generate_ga_conformers(..., mode="ga-select-legacy")`.
+The policies differ in scoring, optimization, and archive behavior. Learn the
+distinction in [Search families](docs/learn/index.md#search-families), then use
+the [Python quick start](docs/quick-start/python.md) or
+[SimStack quick start](docs/quick-start/simstack.md).
 
 ## Compatibility entry points
 
-Use the consistently named classes `StandardGA`, `MinimizingGA`, `SelectGA`,
-and `LegacySelectGA` for new code. `DiversityGA` and `LegacyDiversityGA` remain
-class aliases. Existing wrappers remain available: `generate_ga_conformers`,
-`generate_ga_min_conformers`, `generate_ga_select_conformers`, and
-`generate_ga_select_legacy`. The node names and `GALegacyConfig` are unchanged,
-so saved workflows continue to use their existing entry points.
-
-`GenerationSnapshotGA` observes scored populations before selection and handles
-rigid molecules as a one-generation search. It does not change the search policy.
+Keep or migrate names according to the [legacy migration Guide](docs/guides/legacy-migration.md).
+The Reference lists the [modern and legacy entries](docs/reference/ga.md) and
+[registered nodes and models](docs/reference/nodes.md).
 
 ## Evaluators
 
-`optimization.lib.ga_evaluation.MoleculeEvaluator` defines two ordered batch
-methods:
-
-```python
-score(molecules: list[Molecule]) -> list[Molecule]
-optimize(molecules: list[Molecule], *, max_iters: int) -> list[Molecule]
-```
-
-Both return new molecules in input order, retaining atom order. `score` preserves
-geometry; `optimize` returns the evaluated Cartesian geometry. Results must have
-finite energies in `kcal/mol`. Backends are:
-
-- `RDKitEvaluator` for MMFF94, MMFF94s, and UFF force fields.
-- `DFTBEvaluator` for `molecular_qm_dftb.nodes.dftb_list_calculator`.
-- `XTBEvaluator` for the xTB molecule-list nodes in `molecular_qm_psi4`.
-- `CallableEvaluator` to adapt compatible batch functions.
-
-DFTB and xTB adapters convert Hartree to kcal/mol and preserve the original
-value as `energy_hartree`. Quantum evaluators require the configured SimStack
-context and calculator runtime; their adapters are imported lazily. A supplied
-`evaluator` takes precedence over `optimization_method`.
-
-```python
-from molecular_qm_search.optimization.ga_method import StandardGA
-
-ga = StandardGA(
-    initial_mol=molecule,
-    node_runner=node_runner,
-    optimization_method="XTB",
-    backend_options={"level_of_theory": {"method": "gfn2", "charge": 0}},
-    pop_size=20,
-    generations=10,
-)
-conformers = ga.run()
-```
-
-`run_ga_conformer_gen(GAConfig(...))` publishes the result as
-`node_runner.molecules` and shares energy, acceptance, diversity, and dihedral
-diagnostics across the modern modes. The legacy node publishes these common
-diagnostics as well as its legacy molecule properties and optional SDF file.
-Quantum child nodes use the parent event loop while the synchronous GA runs in a
-worker thread.
-
-`db_treatment` controls rotatable double bonds: `ignore` drops them,
-`180+step` adds 180 degrees to double-bond mutations, and `treat-as-single`
-mutates them like single bonds. `rotatable_bond_min` and
-`rotatable_bond_max` configure modern torsion discovery.
+RDKit force fields run in process. xTB and DFTB use SimStack child nodes and
+require their external calculator runtimes. See [backend requirements in
+Learn](docs/learn/index.md#backend-requirements) and the [evaluator Reference](docs/reference/ga.md#moleculeevaluator)
+for the energy contract and adapter behavior.
 
 ## Tests
 
 Run `uv run --locked python -m pytest tests` to synchronize dependencies from
-`uv.lock` before testing. Tests cover population generation, shared seed and
-output contracts, modern and legacy GA paths, checkpoints, node dispatch,
-generation inspection, evaluator contracts, and quantum energy conversion.
-Quantum adapter tests use stub nodes; they do not launch DFTB+ or xTB binaries.
+`uv.lock` before testing. Tests cover search policies, output contracts,
+checkpoints, evaluator behavior, and node dispatch. Quantum adapter tests use
+stub nodes; they do not launch DFTB+ or xTB binaries. Build the documentation
+with `uv run --locked --group docs mkdocs build --strict`.
 
 ## Updating dependencies
 

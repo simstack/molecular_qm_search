@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Chemistry utilities - Molecular QM Search</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">Molecular QM Search</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Quick starts</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../quick-start/python/" class="dropdown-item">Python</a>
+</li>
+                                    
+<li>
+    <a href="../../quick-start/simstack/" class="dropdown-item">SimStack</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../learn/" class="nav-link">Learn</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../guides/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../guides/legacy-migration/" class="dropdown-item">Migrate the legacy GA node</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Reference</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../ga/" class="dropdown-item">GA and evaluators</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Chemistry utilities</a>
+</li>
+                                    
+<li>
+    <a href="../nodes/" class="dropdown-item">Workflow nodes</a>
+</li>
+                                    
+<li>
+    <a href="../models/" class="dropdown-item">Models</a>
+</li>
+                                    
+<li>
+    <a href="../configuration/" class="dropdown-item">Configuration</a>
+</li>
+                                    
+<li>
+    <a href="../exports/" class="dropdown-item">Export map</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../glossary/" class="nav-link">Glossary</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Home</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../ga/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../nodes/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#stereochemistry-and-diastereomer-exports" class="nav-link">Stereochemistry and diastereomer exports</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#detect_sr" class="nav-link">detect_SR</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#detect_sr_molecule" class="nav-link">detect_SR_molecule</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#rs_assignment_for_centers" class="nav-link">rs_assignment_for_centers</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#rs_assignment_for_molecule" class="nav-link">rs_assignment_for_molecule</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#rs_values" class="nav-link">rs_values</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#switch_configuration_at_center" class="nav-link">switch_configuration_at_center</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#switch_configuration_molecule" class="nav-link">switch_configuration_molecule</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#classify_pair" class="nav-link">classify_pair</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#is_enantiomer" class="nav-link">is_enantiomer</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#filter_enantiomer_duplicates" class="nav-link">filter_enantiomer_duplicates</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#filter_molecules_by_stereo" class="nav-link">filter_molecules_by_stereo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#diastereomerresult" class="nav-link">DiastereomerResult</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#generate_all_diastereomers" class="nav-link">generate_all_diastereomers</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#write_diastereomer_sdf" class="nav-link">write_diastereomer_sdf</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="stereochemistry-and-diastereomer-exports">Stereochemistry and diastereomer exports<a class="headerlink" href="#stereochemistry-and-diastereomer-exports" title="Permanent link">&para;</a></h1>
+<p>These helpers operate either on an RDKit molecule or at the <code>Molecule</code>
+conversion boundary. They describe the stereochemistry operations used by the
+<a href="../../learn/#stereochemistry-and-diastereomers">Learn stereochemistry concept</a>.</p>
+<h2 id="detect_sr">detect_SR<a class="headerlink" href="#detect_sr" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.detect_SR -->
+
+<div class="highlight"><pre><span></span><code>detect_SR(mol: Chem.Mol) -&gt; List[Tuple[int, str]]
+</code></pre></div>
+<p>Reads tetrahedral R/S labels from a 3D RDKit structure and returns
+<code>(atom_index, label)</code> pairs. Potential but unassignable centers use <code>?</code>. A
+molecule without a 3D conformer raises <code>ValueError</code>.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="detect_sr_molecule">detect_SR_molecule<a class="headerlink" href="#detect_sr_molecule" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.detect_SR_molecule -->
+
+<div class="highlight"><pre><span></span><code>detect_SR_molecule(molecule: Molecule) -&gt; List[Tuple[int, str]]
+</code></pre></div>
+<p>Converts a <code>Molecule</code> to RDKit form and returns the same indexed labels as
+<a href="#detect_sr">detect_SR</a>. Atom indices are preserved.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="rs_assignment_for_centers">rs_assignment_for_centers<a class="headerlink" href="#rs_assignment_for_centers" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.rs_assignment_for_centers -->
+
+<div class="highlight"><pre><span></span><code>rs_assignment_for_centers(mol: Chem.Mol, center_indices: Sequence[int]) -&gt; Tuple[str, ...]
+</code></pre></div>
+<p>Returns R/S labels in the supplied center-index order. A requested index that
+is not assigned returns <code>?</code>.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="rs_assignment_for_molecule">rs_assignment_for_molecule<a class="headerlink" href="#rs_assignment_for_molecule" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.rs_assignment_for_molecule -->
+
+<div class="highlight"><pre><span></span><code>rs_assignment_for_molecule(molecule: Molecule, center_indices: Sequence[int]) -&gt; Tuple[str, ...]
+</code></pre></div>
+<p><code>Molecule</code> boundary for <a href="#rs_assignment_for_centers">rs_assignment_for_centers</a>.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="rs_values">rs_values<a class="headerlink" href="#rs_values" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.rs_values -->
+
+<div class="highlight"><pre><span></span><code>rs_values(centers: Sequence[Tuple[int, str]]) -&gt; Tuple[str, ...]
+</code></pre></div>
+<p>Extracts labels in the order of <code>detect_SR</code> output, preserving <code>?</code> values.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="switch_configuration_at_center">switch_configuration_at_center<a class="headerlink" href="#switch_configuration_at_center" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.switch_configuration_at_center -->
+
+<div class="highlight"><pre><span></span><code>switch_configuration_at_center(mol: Chem.Mol, index_of_stereocenter: int, optimize: bool = False, forcefield: str = 'mmff', max_iters: int = 500) -&gt; Chem.Mol
+</code></pre></div>
+<p>Returns a copy with the selected center's R/S assignment inverted. The input
+must have a 3D conformer and the index must be an assigned tetrahedral center.
+<code>optimize=True</code> performs force-field cleanup; <code>forcefield="mmff"</code> selects
+MMFF94 and other values use UFF. Invalid centers or geometry that cannot be
+swapped raise <code>ValueError</code> or <code>RuntimeError</code>.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="switch_configuration_molecule">switch_configuration_molecule<a class="headerlink" href="#switch_configuration_molecule" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.switch_configuration_molecule -->
+
+<div class="highlight"><pre><span></span><code>switch_configuration_molecule(molecule: Molecule, index_of_stereocenter: int) -&gt; Molecule
+</code></pre></div>
+<p>Converts to RDKit form, inverts the selected center without force-field
+optimization, and converts the result back to a <code>Molecule</code>.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="classify_pair">classify_pair<a class="headerlink" href="#classify_pair" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.classify_pair -->
+
+<div class="highlight"><pre><span></span><code>classify_pair(rs_a: Sequence[str], rs_b: Sequence[str]) -&gt; str
+</code></pre></div>
+<p>Returns <code>identical</code>, <code>enantiomer</code>, or <code>diastereomer</code> for two equal-length R/S
+sequences. Invalid labels raise <code>ValueError</code>; incompatible sequence types
+raise <code>TypeError</code>.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="is_enantiomer">is_enantiomer<a class="headerlink" href="#is_enantiomer" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.is_enantiomer -->
+
+<div class="highlight"><pre><span></span><code>is_enantiomer(list_of_RS_values: Sequence[Sequence[str]]) -&gt; List[List[str]]
+</code></pre></div>
+<p>Returns a triangular pairwise relationship matrix, not a boolean. Each cell is
+<code>identical</code>, <code>enantiomer</code>, or <code>diastereomer</code>, following the input sequence
+order. Invalid or differently sized configurations raise <code>ValueError</code>.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="filter_enantiomer_duplicates">filter_enantiomer_duplicates<a class="headerlink" href="#filter_enantiomer_duplicates" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.filter_enantiomer_duplicates -->
+
+<div class="highlight"><pre><span></span><code>filter_enantiomer_duplicates(list_of_RS_values: Sequence[Sequence[str]]) -&gt; List[Tuple[str, ...]]
+</code></pre></div>
+<p>Keeps the first configuration from each identical/enantiomer pair and returns
+tuples in original order. It does not merge diastereomers.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="filter_molecules_by_stereo">filter_molecules_by_stereo<a class="headerlink" href="#filter_molecules_by_stereo" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.stereochemistry.filter_molecules_by_stereo -->
+
+<div class="highlight"><pre><span></span><code>filter_molecules_by_stereo(ranked: Sequence[Molecule], template_molecule: Molecule, expected: Optional[Sequence[str]] = None) -&gt; List[Molecule]
+</code></pre></div>
+<p>Keeps conformers whose own 3D assignment matches the expected sequence. When
+<code>expected</code> is omitted, the template's assignment is used. Achiral templates
+pass all conformers; a mismatched number of labels raises <code>ValueError</code>.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="diastereomerresult">DiastereomerResult<a class="headerlink" href="#diastereomerresult" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_diastereomers.DiastereomerResult -->
+
+<div class="highlight"><pre><span></span><code>DiastereomerResult(rs_assignment: Sequence[str], atom_indices: Sequence[int], conformers: Sequence[Molecule])
+</code></pre></div>
+<p>Record for one generated stereochemical assignment. It stores the ordered R/S
+assignment, source center indices, and that assignment's conformers.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p>
+<h2 id="generate_all_diastereomers">generate_all_diastereomers<a class="headerlink" href="#generate_all_diastereomers" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_diastereomers.generate_all_diastereomers -->
+
+<div class="highlight"><pre><span></span><code>generate_all_diastereomers(initial_molecule: Molecule, out_root: str = 'ga_diastereomers', max_centers: int = 8, **ga_kwargs) -&gt; List[DiastereomerResult]
+</code></pre></div>
+<p>Builds unique stereochemical variants, filters enantiomer duplicates, and runs
+the legacy selected search for each retained assignment. An achiral input
+produces one result. More than <code>max_centers</code> raises <code>ValueError</code> to prevent an
+unexpected exponential number of searches.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>
+and <a href="../configuration/#legacy-ga-settings">legacy settings</a>.</p>
+<h2 id="write_diastereomer_sdf">write_diastereomer_sdf<a class="headerlink" href="#write_diastereomer_sdf" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_diastereomers.write_diastereomer_sdf -->
+
+<div class="highlight"><pre><span></span><code>write_diastereomer_sdf(results: Sequence[DiastereomerResult], out_path: Path, top_n: Optional[int] = 20) -&gt; None
+</code></pre></div>
+<p>Writes a labeled SDF containing up to <code>top_n</code> conformers per assignment. Each
+record has <code>DIASTEREOMER</code>, <code>RANK</code>, <code>CONF_ID</code>, and <code>ENERGY_KCAL_MOL</code> properties;
+<code>top_n=None</code> writes every conformer.</p>
+<p>See <a href="../../learn/#stereochemistry-and-diastereomers">stereochemistry and diastereomers in Learn</a>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

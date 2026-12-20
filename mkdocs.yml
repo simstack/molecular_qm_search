@@ -1,0 +1,36 @@
+site_name: Molecular QM Search
+site_description: Developer documentation for molecular conformer search and SimStack nodes.
+docs_dir: docs
+strict: true
+
+nav:
+  - Quick starts:
+      - Python: quick-start/python.md
+      - SimStack: quick-start/simstack.md
+  - Learn: learn/index.md
+  - Guides:
+      - Overview: guides/index.md
+      - Migrate the legacy GA node: guides/legacy-migration.md
+  - Reference:
+      - Overview: reference/index.md
+      - GA and evaluators: reference/ga.md
+      - Chemistry utilities: reference/chemistry.md
+      - Workflow nodes: reference/nodes.md
+      - Models: reference/models.md
+      - Configuration: reference/configuration.md
+      - Export map: reference/exports.md
+  - Glossary: glossary.md
+  - Home: index.md
+
+theme:
+  name: mkdocs
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.snippets:
+      base_path:
+        - docs
+  - pymdownx.superfences
+  - toc:
+      permalink: true

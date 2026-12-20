@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Models - Molecular QM Search</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">Molecular QM Search</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Quick starts</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../quick-start/python/" class="dropdown-item">Python</a>
+</li>
+                                    
+<li>
+    <a href="../../quick-start/simstack/" class="dropdown-item">SimStack</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../learn/" class="nav-link">Learn</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../guides/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../guides/legacy-migration/" class="dropdown-item">Migrate the legacy GA node</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Reference</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../ga/" class="dropdown-item">GA and evaluators</a>
+</li>
+                                    
+<li>
+    <a href="../chemistry/" class="dropdown-item">Chemistry utilities</a>
+</li>
+                                    
+<li>
+    <a href="../nodes/" class="dropdown-item">Workflow nodes</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Models</a>
+</li>
+                                    
+<li>
+    <a href="../configuration/" class="dropdown-item">Configuration</a>
+</li>
+                                    
+<li>
+    <a href="../exports/" class="dropdown-item">Export map</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../glossary/" class="nav-link">Glossary</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Home</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../nodes/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../configuration/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#registered-simstack-models" class="nav-link">Registered SimStack models</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#gaconfig" class="nav-link">GAConfig</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#gaconformerparameters" class="nav-link">GAConformerParameters</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#galegacyconfig" class="nav-link">GALegacyConfig</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#voronoiconfig" class="nav-link">VoronoiConfig</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#xtblistcalculatorparameters" class="nav-link">XTBListCalculatorParameters</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#compareconformers" class="nav-link">CompareConformers</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#xtboptimizerparameters" class="nav-link">XTBOptimizerParameters</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#garelaxinput" class="nav-link">GARelaxInput</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#deltaforcedatasetinput" class="nav-link">DeltaForceDatasetInput</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#macetraininput" class="nav-link">MaceTrainInput</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#maceevalinput" class="nav-link">MaceEvalInput</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#harmonicensembleinput" class="nav-link">HarmonicEnsembleInput</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="registered-simstack-models">Registered SimStack models<a class="headerlink" href="#registered-simstack-models" title="Permanent link">&para;</a></h1>
+<p>Each model is registered for SimStack configuration or data exchange. Its
+fields, defaults, and conditional validators live in the
+<a href="../configuration/">configuration reference</a>.</p>
+<h2 id="gaconfig">GAConfig<a class="headerlink" href="#gaconfig" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.models.ga_models.GAConfig -->
+
+<div class="highlight"><pre><span></span><code>class GAConfig(Model)
+</code></pre></div>
+<p>Modern GA configuration model. It requires <code>initial_molecule</code>; its modes,
+evaluator settings, defaults, and validation rules are listed under
+<a href="../configuration/#genetic-algorithm-settings">genetic-algorithm settings</a>.</p>
+<p>See <a href="../../learn/#workflow-configuration">workflow configuration in Learn</a>.</p>
+<h2 id="gaconformerparameters">GAConformerParameters<a class="headerlink" href="#gaconformerparameters" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.models.ga_models.GAConformerParameters -->
+
+<div class="highlight"><pre><span></span><code>class GAConformerParameters(Model)
+</code></pre></div>
+<p>GA options without an input molecule. The method-comparison workflow supplies
+the starting structure. Its defaults match the GA configuration fields
+documented in <a href="../configuration/#genetic-algorithm-settings">genetic-algorithm settings</a>.</p>
+<p>See <a href="../../learn/#comparing-search-methods">comparing search methods in Learn</a>.</p>
+<h2 id="galegacyconfig">GALegacyConfig<a class="headerlink" href="#galegacyconfig" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.models.ga_models.GALegacyConfig -->
+
+<div class="highlight"><pre><span></span><code>class GALegacyConfig(Model)
+</code></pre></div>
+<p>Legacy ga-select settings on the current molecule input contract. It requires
+<code>initial_molecule</code> and preserves legacy score, archive, stereo, and output
+options; see <a href="../configuration/#legacy-ga-settings">legacy GA settings</a>.</p>
+<p>See <a href="../../learn/#compatibility-and-migration">compatibility and migration in Learn</a>.</p>
+<h2 id="voronoiconfig">VoronoiConfig<a class="headerlink" href="#voronoiconfig" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.models.voronoi_models.VoronoiConfig -->
+
+<div class="highlight"><pre><span></span><code>class VoronoiConfig(Model)
+</code></pre></div>
+<p>Input model for the weighted dihedral-neighbor workflow. <code>initial_molecule</code> is
+required. Search and Voronoi-specific defaults are listed in
+<a href="../configuration/#voronoi-search-settings">Voronoi search settings</a>.</p>
+<p>See <a href="../../learn/#search-families">search families in Learn</a>.</p>
+<h2 id="xtblistcalculatorparameters">XTBListCalculatorParameters<a class="headerlink" href="#xtblistcalculatorparameters" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.compare_optimization_methods.XTBListCalculatorParameters -->
+
+<div class="highlight"><pre><span></span><code>class XTBListCalculatorParameters(Model)
+</code></pre></div>
+<p>xTB list-calculator options without a molecule list. The comparison node
+supplies generated conformers. See <a href="../configuration/#method-comparison-settings">method-comparison settings</a>.</p>
+<p>See <a href="../../learn/#comparing-search-methods">comparing search methods in Learn</a>.</p>
+<h2 id="compareconformers">CompareConformers<a class="headerlink" href="#compareconformers" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.compare_optimization_methods.CompareConformers -->
+
+<div class="highlight"><pre><span></span><code>class CompareConformers(Model)
+</code></pre></div>
+<p>Selects conformer generators, input source, final relaxation, and comparison
+thresholds. Its validators require the input and settings for selected
+generators and calculators. See <a href="../configuration/#method-comparison-settings">method-comparison settings</a>.</p>
+<p>See <a href="../../learn/#comparing-search-methods">comparing search methods in Learn</a>.</p>
+<h2 id="xtboptimizerparameters">XTBOptimizerParameters<a class="headerlink" href="#xtboptimizerparameters" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_relax.XTBOptimizerParameters -->
+
+<div class="highlight"><pre><span></span><code>class XTBOptimizerParameters(Model)
+</code></pre></div>
+<p>xTB list-optimization settings for the GA relaxation workflow. The GA node
+supplies the molecule list and always requests optimization. See
+<a href="../configuration/#ga-relaxation-settings">GA-relaxation settings</a>.</p>
+<p>See <a href="../../learn/#relaxing-a-ga-population">relaxing a GA population in Learn</a>.</p>
+<h2 id="garelaxinput">GARelaxInput<a class="headerlink" href="#garelaxinput" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.optimization.ga_relax.GARelaxInput -->
+
+<div class="highlight"><pre><span></span><code>class GARelaxInput(Model)
+</code></pre></div>
+<p>Combines modern GA settings with a selected xTB or DFTB relaxer. Validation
+requires the GA model and parameters for the selected optimizer. See
+<a href="../configuration/#ga-relaxation-settings">GA-relaxation settings</a>.</p>
+<p>See <a href="../../learn/#relaxing-a-ga-population">relaxing a GA population in Learn</a>.</p>
+<h2 id="deltaforcedatasetinput">DeltaForceDatasetInput<a class="headerlink" href="#deltaforcedatasetinput" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.extra.delta_force_learning.DeltaForceDatasetInput -->
+
+<div class="highlight"><pre><span></span><code>class DeltaForceDatasetInput(Model)
+</code></pre></div>
+<p>Selects paired QM templates and molecule-level data splits for delta-force
+training. Both templates must be gradient-enabled single-point inputs. See
+<a href="../configuration/#delta-force-settings">delta-force settings</a>.</p>
+<p>See <a href="../../learn/#delta-force-learning">delta-force learning in Learn</a>.</p>
+<h2 id="macetraininput">MaceTrainInput<a class="headerlink" href="#macetraininput" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.extra.delta_force_learning.MaceTrainInput -->
+
+<div class="highlight"><pre><span></span><code>class MaceTrainInput(Model)
+</code></pre></div>
+<p>Selects train/validation files and MACE hyperparameters. <code>use_e0s</code> controls
+whether the optional <code>e0s</code> value is accepted. See
+<a href="../configuration/#delta-force-settings">delta-force settings</a>.</p>
+<p>See <a href="../../learn/#delta-force-learning">delta-force learning in Learn</a>.</p>
+<h2 id="maceevalinput">MaceEvalInput<a class="headerlink" href="#maceevalinput" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.extra.delta_force_learning.MaceEvalInput -->
+
+<div class="highlight"><pre><span></span><code>class MaceEvalInput(Model)
+</code></pre></div>
+<p>References the trained checkpoint and held-out test file used by the MACE
+evaluation node. See <a href="../configuration/#delta-force-settings">delta-force settings</a>.</p>
+<p>See <a href="../../learn/#delta-force-learning">delta-force learning in Learn</a>.</p>
+<h2 id="harmonicensembleinput">HarmonicEnsembleInput<a class="headerlink" href="#harmonicensembleinput" title="Permanent link">&para;</a></h2>
+<!-- export: molecular_qm_search.extra.harmonic_ensemble.HarmonicEnsembleInput -->
+
+<div class="highlight"><pre><span></span><code>class HarmonicEnsembleInput(Model)
+</code></pre></div>
+<p>Supplies SMILES, a QM template, conformer count, temperature, and random seed
+for harmonic sampling. All fields are required; see
+<a href="../configuration/#harmonic-ensemble-settings">harmonic-ensemble settings</a>.</p>
+<p>See <a href="../../learn/#harmonic-ensembles">harmonic ensembles in Learn</a>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
